@@ -82,6 +82,19 @@
       color: #3e3832;
     }
 
+    /* บังคับให้ input และ textarea สามารถแตะเลือกและวางข้อความได้เสมอแม้ body จะมี select-none */
+    input, textarea, select, [contenteditable="true"] {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    /* ไฮไลต์ช่องวางข้อความเมื่อเบราว์เซอร์จำกัดสิทธิ์ readText() เพื่อให้ผู้ใช้แตะวางได้ทันทีโดยไม่มี alert ขวาง */
+    .paste-target-highlight {
+      border-color: #bc6c25 !important;
+      box-shadow: 0 0 0 4px rgba(188, 108, 37, 0.35) !important;
+      background-color: #fffaf2 !important;
+    }
+
     /* ล็อก Root Viewport เมื่ออยู่ในโหมดเต็มจอ เพื่อป้องกัน iPadOS Safari ดึงขอบบนแล้วเด้งออกจากเต็มจอ */
     html.is-fullscreen-active,
     body.is-fullscreen-active {
@@ -11108,6 +11121,159 @@ SEARCH:
 
 <!-- [BLOCK:33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME] -->
     // =========================================================================
+    // ยูทิลิตี้คลิปบอร์ดแบบไม่เด้ง alert ขวางหน้าจอ (รองรับ GitHub Pages / มือถือ / แท็บเล็ต)
+    // =========================================================================
+    function safeCopyToClipboard(text, fallbackEl = null, successMsg = "📋 ก๊อปปี้เรียบร้อย!") {
+      const value = String(text ?? "");
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(value).then(() => {
+          if (typeof showToast === 'function') showToast(successMsg);
+        }).catch(() => {
+          fallbackExecCopy(value, fallbackEl, successMsg);
+        });
+      } else {
+        fallbackExecCopy(value, fallbackEl, successMsg);
+      }
+    }
+
+    function fallbackExecCopy(value, fallbackEl, successMsg) {
+      let copied = false;
+      try {
+        if (fallbackEl && typeof fallbackEl.select === 'function') {
+          fallbackEl.focus();
+          fallbackEl.select();
+          copied = document.execCommand('copy');
+        }
+        if (!copied) {
+          const tmp = document.createElement('textarea');
+          tmp.value = value;
+          tmp.setAttribute('readonly', '');
+          tmp.style.position = 'fixed';
+          tmp.style.left = '-9999px';
+          document.body.appendChild(tmp);
+          tmp.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(tmp);
+        }
+      } catch (_) {}
+      if (typeof showToast === 'function') {
+        showToast(copied ? successMsg : "⚠️ กรุณาเลือกข้อความในช่องแล้วกดคัดลอกด้วยตนเอง");
+      }
+    }
+
+    async function smartPasteIntoTextarea(textareaEl, options = {}) {
+      if (!textareaEl) return;
+      const {
+        clearFirst = true,
+        onClear = null,
+        onAfterText = null,
+        emptyClipboardMsg = "⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ข้อความก่อนกดวาง",
+        manualPasteToast = "📋 แตะค้างที่ช่องข้อความแล้วกด 'วาง' (หรือ Ctrl+V) ระบบจะบันทึกให้อัตโนมัติ"
+      } = options;
+
+      if (clearFirst) {
+        textareaEl.value = "";
+        if (typeof onClear === 'function') onClear();
+      }
+
+      try {
+        textareaEl.focus();
+        textareaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (_) {}
+
+      const finalizeText = (txt) => {
+        textareaEl.classList.remove('paste-target-highlight');
+        if (textareaEl.dataset.origPlaceholder !== undefined) {
+          textareaEl.placeholder = textareaEl.dataset.origPlaceholder;
+        }
+        delete textareaEl.dataset.waitingManualPaste;
+        if (typeof onAfterText === 'function') onAfterText(txt);
+      };
+
+      // 1. ลองอ่านผ่าน Clipboard API ก่อน (ถ้าเบราว์เซอร์อนุญาต)
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        try {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            textareaEl.value = clipText;
+            finalizeText(clipText);
+            return;
+          }
+          if (typeof showToast === 'function') showToast(emptyClipboardMsg);
+          return;
+        } catch (_) {
+          // ถูกปฏิเสธสิทธิ์ (เช่น Read permission denied บน GitHub Pages / Android) -> ไปขั้นตอน Fallback แบบไม่เด้ง alert
+        }
+      }
+
+      // 2. ลอง execCommand('paste') แบบเงียบ
+      try {
+        document.execCommand('paste');
+      } catch (_) {}
+      if (textareaEl.value && textareaEl.value.trim()) {
+        finalizeText(textareaEl.value);
+        return;
+      }
+
+      // 3. Fallback: โฟกัสและไฮไลต์ช่อง รอผู้ใช้กด Ctrl+V หรือแตะค้าง -> วาง (ไม่มี alert ขวาง!)
+      if (textareaEl.dataset.origPlaceholder === undefined) {
+        textareaEl.dataset.origPlaceholder = textareaEl.placeholder || "";
+      }
+      textareaEl.classList.add('paste-target-highlight');
+      textareaEl.placeholder = "👆 แตะค้างที่ช่องนี้แล้วกด 'วาง' (หรือกด Ctrl+V) ระบบจะบันทึกให้อัตโนมัติทันที";
+      textareaEl.dataset.waitingManualPaste = "true";
+
+      if (textareaEl.__pendingPasteAbort) {
+        try { textareaEl.__pendingPasteAbort.abort(); } catch (_) {}
+      }
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      textareaEl.__pendingPasteAbort = ac;
+
+      let handled = false;
+      const handleManualArrival = (txtFromClipboardEvent = null) => {
+        if (handled) return;
+        const val = (txtFromClipboardEvent && txtFromClipboardEvent.trim()) ? txtFromClipboardEvent : textareaEl.value;
+        if (!val || !val.trim()) return;
+        handled = true;
+        if (ac) {
+          try { ac.abort(); } catch (_) {}
+        }
+        if (textareaEl.value !== val) textareaEl.value = val;
+        finalizeText(val);
+      };
+
+      const listenerOpts = ac ? { signal: ac.signal } : false;
+      textareaEl.addEventListener('paste', (ev) => {
+        const direct = ev.clipboardData ? ev.clipboardData.getData('text') : "";
+        setTimeout(() => handleManualArrival(direct), 15);
+      }, listenerOpts);
+
+      textareaEl.addEventListener('input', () => {
+        if (textareaEl.dataset.waitingManualPaste === "true" && textareaEl.value.trim()) {
+          setTimeout(() => handleManualArrival(null), 15);
+        }
+      }, listenerOpts);
+
+      setTimeout(() => {
+        if (!handled && textareaEl.dataset.waitingManualPaste === "true") {
+          textareaEl.classList.remove('paste-target-highlight');
+          if (textareaEl.dataset.origPlaceholder !== undefined) {
+            textareaEl.placeholder = textareaEl.dataset.origPlaceholder;
+          }
+          delete textareaEl.dataset.waitingManualPaste;
+          if (ac) {
+            try { ac.abort(); } catch (_) {}
+          }
+        }
+      }, 15000);
+
+      if (typeof showToast === 'function') showToast(manualPasteToast);
+    }
+
+    window.safeCopyToClipboard = safeCopyToClipboard;
+    window.smartPasteIntoTextarea = smartPasteIntoTextarea;
+
+    // =========================================================================
     // หมวดที่ 3: เจนจากแบบฝึกหัด (วิชาอ่าน: บทความความรู้ + แบบฝึกประกบ + แบบฝึกจริงจากรูป)
     // =========================================================================
     const RE_PROMPT_TEMPLATES = {
@@ -11122,6 +11288,11 @@ SEARCH:
    - เมื่อจบประโยคย่อยหรือใจความย่อยแต่ละส่วน **ให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n"** เพื่อให้ระบบนำไปสลับสีพื้นหลังให้อ่านง่าย ไม่ติดกันเป็นพืด
    - หากเปลี่ยนหัวข้อย่อยหรือขึ้นประเด็นใหม่ ให้คั่นด้วย "\\n\\n"
    - ใส่อิโมจิสื่อความหมายประกอบตามจุดสำคัญอย่างเหมาะสม เพื่อให้น่าอ่านและจำง่าย
+
+[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
+- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ (// หรือ /* */) หรือ comma เกินหลังสมาชิกตัวสุดท้าย
+- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้เครื่องหมาย " ซ้อนในข้อความโดยไม่ escape (แนะนำให้ใช้ '...' แทน)
+- สัญลักษณ์ LaTeX/KaTeX ทุกตัวในสตริง JSON ต้อง escape backslash เป็น \\\\ เสมอ
 
 **ตอบกลับเป็น JSON Array ดิบเท่านั้น**:
 [
@@ -11144,11 +11315,16 @@ SEARCH:
 
 [กฎเหล็กการสร้างและการจับคู่แบบฝึกหัดกับบทความ (สำคัญมาก)]:
 1. **จับคู่ 1 บทความต่อกลุ่มแบบฝึกหัด**: ทุกบทความในรายการด้านบน ต้องมีกลุ่มแบบฝึกหัดของตัวเองจำนวน {RE_CONDITION_TEXT} {RE_NUM_Q} ข้อ (เช่น มี 3 บทความ × 3 ข้อ = 9 ข้อ โดยทั้ง 3 ข้อของบทความเดียวกันจะดึงบทความเรื่องนั้นมาแสดงให้ผู้เรียนอ่านก่อนตอบทุกข้อ)
-2. **บังคับใส่รหัสจับคู่ให้ตรงเป๊ะ**: ในแต่ละกลุ่มต้องระบุ "article_index" เป็นตัวเลขตรงกับเลขบทความ (เช่น 1, 2, 3) และระบุ "article_title" ให้ตรงกับชื่อบทความนั้นทุกตัวอักษร
+2. **บังคับใส่รหัสจับคู่ให้ตรงเป๊ะ**: ในแต่ละกลุ่มต้องระบุ "article_index" เป็นตัวเลขตรงกับเลขบทความ (เช่น 1, 2, 3) และระบุ "article_title" ให้ตรงกับชื่อบทความนั้นทุกตัวอักษร และต้องตอบเป็น JSON Array ของกลุ่มโดยตรง (ห้ามหุ้มด้วย Object)
 3. คำถามในแต่ละกลุ่มต้องอ้างอิงและใช้ความรู้จากบทความเรื่องเดียวกันนั้นในการตอบได้ครบถ้วน
 4. ตัวลวง (wrong) 3 ข้อ ต้องมาจากความเข้าใจผิดที่เกิดขึ้นได้จริง และมีความยาวใกล้เคียงกับคำตอบที่ถูก
-5. **การขึ้นบรรทัดใหม่ในช่องคำถาม (q) และเฉลย (exp)**: เมื่อจบประโยคย่อยให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n" และใส่อิโมจิสื่อความหมายให้อ่านง่าย (หากมีเศษส่วน ราก หรือค่าสัมบูรณ์ ให้ใช้ $\\dfrac{บน}{ล่าง}$, $\\sqrt{...}$, $\\left|...\\right|$ แทนการใช้สแลช /)
+5. **การขึ้นบรรทัดใหม่ในช่องคำถาม (q) และเฉลย (exp)**: เมื่อจบประโยคย่อยให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n" และใส่อิโมจิสื่อความหมายให้อ่านง่าย (หากมีเศษส่วน ราก หรือค่าสัมบูรณ์ ให้ใช้ $\\\\dfrac{บน}{ล่าง}$, $\\\\sqrt{...}$, $\\\\left|...\\\\right|$ แทนการใช้สแลช /)
 6. **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เขียนวิเคราะห์และสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสิ้นก่อน แล้วจึงนำผลลัพธ์สุดท้ายที่ถูกต้องตรงตาม "exp" มาใส่ในช่อง "correct" ห้ามใส่คำตอบที่ขัดแย้งกับคำอธิบายและห้ามนำคำตอบที่ถูกไปไว้ใน "wrong"
+
+[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
+- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ หรือ comma เกินท้ายรายการ
+- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้ " ซ้อนในข้อความโดยไม่ escape (ใช้ '...' แทน)
+- ค่าใน "correct" และ "wrong" ต้องเป็น String เสมอ (แม้คำตอบเป็นเลข 0 ให้เขียน "0")
 
 **ตอบกลับเป็น JSON Array ดิบเท่านั้น**:
 [
@@ -11176,8 +11352,13 @@ SEARCH:
    - ในช่อง "q" และ "exp" เมื่อจบประโยคย่อยให้ขึ้นบรรทัดใหม่ทันทีด้วย "\\n" เพื่อสลับสีพื้นหลังให้อ่านง่าย
    - หากเปลี่ยนย่อหน้าให้คั่นด้วย "\\n\\n" และใช้อิโมจิช่วยเน้นจุดสำคัญ
 3. ตัวลวง (wrong) 3 ข้อ ต้องสมเหตุสมผลและมีความยาวใกล้เคียงกับคำตอบที่ถูก (correct)
-4. หากมีสัญลักษณ์เลขคณิต (เศษส่วน ราก ค่าสัมบูรณ์) ให้เขียนด้วย KaTeX $\\dfrac{ตัวเศษ}{ตัวส่วน}$, $\\sqrt{...}$, $\\left| ... \\right|$ (ห้ามใช้สแลช / คั่นเศษส่วน)
+4. หากมีสัญลักษณ์เลขคณิต (เศษส่วน ราก ค่าสัมบูรณ์) ให้เขียนด้วย KaTeX $\\\\dfrac{ตัวเศษ}{ตัวส่วน}$, $\\\\sqrt{...}$, $\\\\left| ... \\\\right|$ (ห้ามใช้สแลช / คั่นเศษส่วน)
 5. **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เรียบเรียงวิธีคิดและข้อสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสิ้นก่อน แล้วจึงใส่ค่า "correct" ให้ตรงกับข้อสรุปสุดท้ายใน "exp" ทุกประการ ห้ามเฉลยขัดแย้งกับคำอธิบายและห้ามเขียนหมายเหตุแก้ความคลาดเคลื่อนใน "exp"
+
+[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
+- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ หรือ comma เกินท้ายรายการ
+- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้ " ซ้อนในข้อความโดยไม่ escape (ใช้ '...' แทน)
+- ค่าใน "correct" และ "wrong" ต้องเป็น String เสมอ (แม้คำตอบเป็นเลข 0 ให้เขียน "0")
 
 **ตอบกลับเป็น JSON Array ดิบเท่านั้น**:
 [
@@ -11369,7 +11550,7 @@ SEARCH:
     window.applyReadingExerciseModeToggles = applyReadingExerciseModeToggles;
 
     function reNormalizeCompareAnswer(val) {
-      return String(val || "")
+      return String(val ?? "")
         .replace(/\$+/g, "")
         .replace(/\\left\s*(?:\\vert|\\Vert|[|()\[\]])(?:\{\})?/g, "|")
         .replace(/\\right\s*(?:\\vert|\\Vert|[|()\[\]])(?:\{\})?/g, "|")
@@ -11403,7 +11584,7 @@ SEARCH:
     }
 
     function reDetectAnswerMismatchLocal(item) {
-      if (!item || !item.correct || !Array.isArray(item.wrong) || item.wrong.length === 0) return null;
+      if (!item || item.correct === undefined || item.correct === null || String(item.correct).trim() === "" || !Array.isArray(item.wrong) || item.wrong.length === 0) return null;
       const expRaw = Array.isArray(item.full_solution)
         ? item.full_solution.map(st => [
             st.center_main || "",
@@ -11715,7 +11896,7 @@ SEARCH:
           if (DEFAULT_PROMPT_TEMPLATES[k] && !DEFAULT_PROMPT_TEMPLATES[k].includes('เฉลยต้องตรงกับคำอธิบาย 100%')) {
             DEFAULT_PROMPT_TEMPLATES[k] = DEFAULT_PROMPT_TEMPLATES[k].replace(
               '**ตอบกลับเป็น JSON Array ดิบเท่านั้น**:',
-              '[กฎเหล็กความถูกต้องของเฉลย]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เรียบเรียงวิธีคิดและข้อสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสมบูรณ์ก่อน แล้วจึงนำคำตอบสุดท้ายที่ถูกต้องตรงตาม "exp" มาใส่ในช่อง "correct" เสมอ ห้ามใส่คำตอบที่ขัดแย้งกับคำอธิบายและห้ามเขียนหมายเหตุแก้ความคลาดเคลื่อนใน "exp"\n\n**ตอบกลับเป็น JSON Array ดิบเท่านั้น**:'
+              '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้เรียบเรียงวิธีคิดและข้อสรุปคำตอบสุดท้ายในช่อง "exp" ให้เสร็จสมบูรณ์ก่อน แล้วจึงนำคำตอบสุดท้ายที่ถูกต้องตรงตาม "exp" มาใส่ในช่อง "correct" เสมอ ห้ามใส่คำตอบที่ขัดแย้งกับคำอธิบายและห้ามเขียนหมายเหตุแก้ความคลาดเคลื่อนใน "exp"\n- ตอบเป็น JSON Array ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คอมเมนต์ หรือ comma เกินท้ายรายการ ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง (ใช้ \\n เท่านั้น) ห้ามใช้ " ซ้อนโดยไม่ escape และค่า "correct"/"wrong" ต้องเป็น String เสมอ (แม้เป็นเลข 0 ให้เขียน "0")\n\n**ตอบกลับเป็น JSON Array ดิบเท่านั้น**:'
             );
           }
         });
@@ -11726,7 +11907,7 @@ SEARCH:
           if (EP_PROMPT_TEMPLATES[k] && !EP_PROMPT_TEMPLATES[k].includes('เฉลยต้องตรงกับคำอธิบาย 100%')) {
             EP_PROMPT_TEMPLATES[k] = EP_PROMPT_TEMPLATES[k].replace(
               '**ตอบกลับเป็น JSON Object ดิบเท่านั้น',
-              '[กฎเหล็กความถูกต้องของเฉลย]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้คำนวณและสรุปผลลัพธ์สุดท้ายในคำอธิบาย ("full_solution" / "exp") ให้เสร็จก่อน แล้วจึงตั้งค่า "correct" ให้ตรงกับผลลัพธ์สุดท้ายนั้นทุกประการ ห้ามขัดแย้งกันเด็ดขาด\n\n**ตอบกลับเป็น JSON Object ดิบเท่านั้น'
+              '[กฎเหล็กความถูกต้องของเฉลย & JSON]:\n- **เฉลยต้องตรงกับคำอธิบาย 100% (สำคัญมาก)**: ให้คำนวณและสรุปผลลัพธ์สุดท้ายในคำอธิบาย ("full_solution" / "exp") ให้เสร็จก่อน แล้วจึงตั้งค่า "correct" ให้ตรงกับผลลัพธ์สุดท้ายนั้นทุกประการ ห้ามขัดแย้งกันเด็ดขาด\n- ตอบเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คอมเมนต์ หรือ comma เกินท้ายรายการ ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง (ใช้ \\n เท่านั้น) ห้ามใช้ " ซ้อนโดยไม่ escape สัญลักษณ์ LaTeX ต้อง escape backslash เป็น \\\\ และค่า "correct"/"wrong" ต้องเป็น String เสมอ (แม้เป็นเลข 0 ให้เขียน "0")\n\n**ตอบกลับเป็น JSON Object ดิบเท่านั้น'
             );
           }
         });
@@ -12394,25 +12575,20 @@ SEARCH:
       buildReadingExercisePrompts();
       const box = document.getElementById(`rePrompt${num}Box`);
       if (!box) return;
-      navigator.clipboard.writeText(box.value).then(() => {
-        showToast(`📋 ก๊อปปี้ Prompt ครั้งที่ ${num} เรียบร้อย!`);
-      }).catch(() => {
-        box.focus(); box.select(); document.execCommand("copy");
-        showToast(`📋 ก๊อปปี้ Prompt ครั้งที่ ${num} เรียบร้อย!`);
-      });
+      safeCopyToClipboard(box.value, box, `📋 ก๊อปปี้ Prompt ครั้งที่ ${num} เรียบร้อย!`);
     }
 
     async function pasteIntoRePrompt(num) {
       const box = document.getElementById(`rePrompt${num}Box`);
       if (!box) return;
-      try {
-        box.value = await navigator.clipboard.readText();
-        box.dataset.userEdited = "true";
-        saveFormToLocalStorage(false);
-        showToast(`📥 วางข้อความลงช่อง Prompt ${num} แล้ว`);
-      } catch (err) {
-        alert("กรุณาใช้ Ctrl+V วางในช่องข้อความ: " + err.message);
-      }
+      await smartPasteIntoTextarea(box, {
+        clearFirst: false,
+        onAfterText: () => {
+          box.dataset.userEdited = "true";
+          saveFormToLocalStorage(false);
+          showToast(`📥 วางข้อความลงช่อง Prompt ${num} แล้ว`);
+        }
+      });
     }
 
     function clearRePrompt(num) {
@@ -12425,31 +12601,28 @@ SEARCH:
 
     function copyReJson(num) {
       const box = document.getElementById(`reJson${num}Box`);
-      if (!box || !box.value.trim()) return alert("ช่อง JSON นี้ยังว่างอยู่ครับ");
-      navigator.clipboard.writeText(box.value).then(() => {
-        showToast(`📋 ก๊อปปี้ JSON ผลลัพธ์ ${num} เรียบร้อย!`);
-      });
+      if (!box || !box.value.trim()) {
+        showToast("⚠️ ช่อง JSON นี้ยังว่างอยู่ครับ");
+        return;
+      }
+      safeCopyToClipboard(box.value, box, `📋 ก๊อปปี้ JSON ผลลัพธ์ ${num} เรียบร้อย!`);
     }
 
     async function pasteAndSaveReJson(num) {
       const box = document.getElementById(`reJson${num}Box`);
       if (!box) return;
-      box.value = "";
-      if (num === 1) reFormData.articles = [];
-      else if (num === 2) reFormData.practiceByArticle = {};
-      else if (num === 3) reFormData.realExercises = [];
-      updateReBadges();
-      try {
-        const clipText = await navigator.clipboard.readText();
-        box.value = clipText;
-        if (!clipText || !clipText.trim()) {
-          showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้ JSON ก่อนกดวาง");
-          return;
+      await smartPasteIntoTextarea(box, {
+        clearFirst: true,
+        onClear: () => {
+          if (num === 1) reFormData.articles = [];
+          else if (num === 2) reFormData.practiceByArticle = {};
+          else if (num === 3) reFormData.realExercises = [];
+          updateReBadges();
+        },
+        onAfterText: () => {
+          saveReJsonFromBox(num, false);
         }
-        saveReJsonFromBox(num, false);
-      } catch (err) {
-        alert("กรุณาใช้ Ctrl+V วางในช่องข้อความ: " + err.message);
-      }
+      });
     }
 
     function clearReJson(num) {
@@ -12485,13 +12658,13 @@ SEARCH:
         const parsed = parseJsonFlexible(raw);
 
         if (num === 1) {
-          const arr = Array.isArray(parsed) ? parsed : (parsed.articles || parsed.reading_articles || parsed.data || []);
+          const arr = Array.isArray(parsed) ? parsed : (parsed?.articles || parsed?.reading_articles || parsed?.data || parsed?.items || []);
           if (!Array.isArray(arr) || arr.length === 0) throw new Error("ไม่พบรายการบทความ (Array)");
           reFormData.articles = arr.map((item, idx) => ({
             article_index: extractReArticleIndex(item.article_index ?? item.id ?? item.order) || (idx + 1),
             title: cleanAiArtifacts(item.title || `บทความที่ ${idx + 1}`),
             exercise_ref: cleanAiArtifacts(item.exercise_ref || ""),
-            content: cleanAiArtifacts(item.content || "")
+            content: cleanAiArtifacts(item.content || item.text || "")
           }));
           const p2Box = document.getElementById('rePrompt2Box');
           if (p2Box) p2Box.dataset.userEdited = "false";
@@ -12506,6 +12679,7 @@ SEARCH:
           const newMap = {};
           let anyReconciled = false;
           const addQuestionToArt = (rawIdx, artTitle, qObj, fallbackIdx = 1, fallbackContent = "") => {
+            if (!qObj || typeof qObj !== 'object') return;
             const resolvedIdx = resolveArticleIndexFromArticlesList(
               rawIdx ?? qObj.article_index ?? qObj.article_id,
               artTitle || qObj.article_title || qObj.title || "",
@@ -12529,34 +12703,42 @@ SEARCH:
 
           const getGroupItems = (grp) => grp?.questions || grp?.exercises || grp?.items;
 
-          if (Array.isArray(parsed)) {
-            if (parsed.length > 0 && Array.isArray(getGroupItems(parsed[0]))) {
-              parsed.forEach((grp, gIdx) => {
+          const consumeGroupList = (grpList) => {
+            grpList.forEach((grp, gIdx) => {
+              if (grp && Array.isArray(getGroupItems(grp))) {
                 const aIdx = grp.article_index ?? grp.article_id ?? grp.index;
                 const aTitle = grp.article_title || grp.title || "";
                 const aContent = grp.article_content || grp.content || grp.passage || "";
                 (getGroupItems(grp) || []).forEach(q => addQuestionToArt(aIdx, aTitle, q, gIdx + 1, aContent));
-              });
-            } else {
-              parsed.forEach((q) => addQuestionToArt(q.article_index ?? q.article_id, q.article_title || q.title || "", q, 1));
-            }
-          } else if (parsed && Array.isArray(parsed.practice_sets)) {
-            parsed.practice_sets.forEach((grp, gIdx) => {
-              const aIdx = grp.article_index ?? grp.article_id ?? grp.index;
-              const aTitle = grp.article_title || grp.title || "";
-              const aContent = grp.article_content || grp.content || grp.passage || "";
-              (getGroupItems(grp) || []).forEach(q => addQuestionToArt(aIdx, aTitle, q, gIdx + 1, aContent));
-            });
-          } else if (parsed && typeof parsed === 'object') {
-            Object.entries(parsed).forEach(([k, list], oIdx) => {
-              if (Array.isArray(list)) {
-                list.forEach(q => addQuestionToArt(k, q.article_title || "", q, oIdx + 1));
+              } else if (grp && (grp.q !== undefined || grp.question !== undefined)) {
+                addQuestionToArt(grp.article_index ?? grp.article_id, grp.article_title || grp.title || "", grp, 1);
               }
             });
+          };
+
+          if (Array.isArray(parsed)) {
+            consumeGroupList(parsed);
+          } else if (parsed && typeof parsed === 'object') {
+            const wrappedList = parsed.practice_sets || parsed.articles || parsed.groups || parsed.questions || parsed.exercises || parsed.data;
+            if (Array.isArray(wrappedList)) {
+              consumeGroupList(wrappedList);
+            } else {
+              Object.entries(parsed).forEach(([k, list], oIdx) => {
+                if (Array.isArray(list)) {
+                  list.forEach(q => {
+                    if (q && Array.isArray(getGroupItems(q))) {
+                      consumeGroupList([q]);
+                    } else {
+                      addQuestionToArt(k, q?.article_title || "", q, oIdx + 1);
+                    }
+                  });
+                }
+              });
+            }
           }
 
           const totalCount = Object.values(newMap).reduce((sum, arr) => sum + arr.length, 0);
-          if (totalCount === 0) throw new Error("ไม่พบข้อสอบประกบบทความ");
+          if (totalCount === 0) throw new Error("ไม่พบข้อสอบประกบบทความ (ต้องมี questions หรือ q/correct)");
           reFormData.practiceByArticle = newMap;
           if (anyReconciled && document.getElementById('reJson2Box')) {
             const sets = Object.entries(reFormData.practiceByArticle)
@@ -12575,7 +12757,7 @@ SEARCH:
         }
 
         if (num === 3) {
-          const arr = Array.isArray(parsed) ? parsed : (parsed.exercises || parsed.questions || parsed.real_exercises || parsed.data || []);
+          const arr = Array.isArray(parsed) ? parsed : (parsed?.exercises || parsed?.questions || parsed?.real_exercises || parsed?.data || parsed?.items || []);
           if (!Array.isArray(arr) || arr.length === 0) throw new Error("ไม่พบรายการแบบฝึกหัดจริง");
           let anyReconciled = false;
           reFormData.realExercises = arr.map((item, idx) => {
@@ -12597,7 +12779,14 @@ SEARCH:
           if (!silent) showToast(anyReconciled ? `🔧 สลับเฉลยให้ตรงกับคำอธิบายและบันทึกแบบฝึกหัดจริง ${reFormData.realExercises.length} ข้อ!` : `✅ บันทึกแบบฝึกหัดจริงจากรูป ${reFormData.realExercises.length} ข้อ เรียบร้อย!`);
         }
       } catch (err) {
-        if (!silent) alert(`รูปแบบ JSON ขั้นตอนที่ ${num + 1} ผิดพลาด: ` + err.message);
+        if (!silent) {
+          const badge = document.getElementById(`reBadge${num}Saved`);
+          if (badge) {
+            badge.innerText = `❌ JSON ไม่ตรง: ${err.message}`;
+            badge.className = "text-[#a4422e] font-black";
+          }
+          showToast(`❌ JSON ขั้นตอนที่ ${num + 1} ไม่ตรงรูปแบบ: ${err.message}`);
+        }
       }
     }
 
@@ -12631,7 +12820,10 @@ SEARCH:
       const realMismatchCount = realQs.filter(q => q._answerMismatch || reDetectAnswerMismatchLocal(q)).length;
 
       const b1 = document.getElementById('reBadge1Saved');
-      if (b1) b1.innerText = artCount > 0 ? `✅ พร้อมแล้ว (${artCount} บทความ)` : "⚪ ยังไม่มีบทความ";
+      if (b1) {
+        b1.innerText = artCount > 0 ? `✅ พร้อมแล้ว (${artCount} บทความ)` : "⚪ ยังไม่มีบทความ";
+        b1.className = artCount > 0 ? "text-[#283618] font-bold" : "text-[#716556] font-bold";
+      }
 
       const b2 = document.getElementById('reBadge2Saved');
       if (b2) {
@@ -12640,7 +12832,7 @@ SEARCH:
           b2.className = "text-[#a4422e] font-black";
         } else {
           b2.innerText = pracCount > 0 ? `✅ พร้อมแล้ว (${pracCount} ข้อ)` : "⚪ ยังไม่มีแบบฝึกหัดประกบ";
-          b2.className = "text-[#716556] font-bold";
+          b2.className = pracCount > 0 ? "text-[#283618] font-bold" : "text-[#716556] font-bold";
         }
       }
 
@@ -12651,7 +12843,7 @@ SEARCH:
           b3.className = "text-[#a4422e] font-black";
         } else {
           b3.innerText = realCount > 0 ? `✅ พร้อมแล้ว (${realCount} ข้อ)` : "⚪ ยังไม่มีแบบฝึกหัดจริง";
-          b3.className = "text-[#716556] font-bold";
+          b3.className = realCount > 0 ? "text-[#283618] font-bold" : "text-[#716556] font-bold";
         }
       }
 
