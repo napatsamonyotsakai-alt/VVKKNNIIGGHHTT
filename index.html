@@ -15610,7 +15610,7 @@ SEARCH:
 กรุณาอ่านและคัดลอกโจทย์ข้อสอบทั้งหมดจากรูปภาพที่แนบมานี้ (เรียงลำดับจากรูปที่ 1, 2, 3... จากหน้าน้อยไปหน้ามาก ทั้งรูปหน้าข้อสอบและรูปหน้าเฉลยหากมีแนบมาด้วย)
 
 [เงื่อนไขสำคัญในการคัดลอก คัดกรองรูปภาพ และระบุพิกัดรูป]:
-1. คัดลอกคำถาม ("q") และตัวเลือกทั้งหมดให้ครบถ้วนสมบูรณ์ (ใส่คำตอบที่ถูกใน "correct" และตัวเลือกอื่นใน "wrong")
+1. คัดลอกคำถาม ("q") และตัวเลือกทั้งหมดให้ครบถ้วนสมบูรณ์ (ใส่คำตอบที่ถูกใน "correct" และตัวเลือกอื่นใน "wrong"; หากในรูปไม่มีช้อยส์ให้สร้างตัวเลือกหลอกที่สมเหตุสมผลเพิ่มให้ครบ 4 ตัวเลือก)
 2. **คัดกรองความจำเป็นในการดูรูป ("requires_image")**:
    - ตั้ง "requires_image": true หากข้อนี้ **จำเป็นต้องดูรูปภาพ/แผนภาพ/กราฟ/ตาราง/วงจร** ในรูปภาพประกอบจึงจะเข้าใจและทำโจทย์ได้
    - ตั้ง "requires_image": false หากข้อความโจทย์ที่คัดลอกมาสมบูรณ์ในตัวเองและสามารถทำได้โดย **ไม่ต้องดูรูป**
@@ -15634,6 +15634,12 @@ SEARCH:
      * "batch_status.next_start_question": เลขข้อ/จุดเริ่มต้นถัดไป
      * "batch_status.covered_summary": สรุปช่วงรูปและข้อที่คัดลอกไปแล้วในรอบนี้
      * "batch_status.continuation_note": คำแนะนำสั้นๆ สำหรับรอบถัดไป
+
+[กฎเหล็กความถูกต้องของ JSON (ห้ามผิดพลาดเด็ดขาด)]:
+- ตอบกลับเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น ห้ามมีข้อความเกริ่นนำ คำอธิบายนอก JSON คอมเมนต์ หรือ comma เกินท้ายรายการ
+- ห้ามขึ้นบรรทัดใหม่ดิบๆ กลางสตริง JSON (ต้องใช้ \\n เท่านั้น) และห้ามใช้เครื่องหมาย " ซ้อนในข้อความโดยไม่ escape (แนะนำให้ใช้ '...' แทน)
+- สัญลักษณ์ LaTeX/KaTeX ทุกตัวในสตริง JSON ต้อง escape backslash เป็น \\\\ เสมอ (เช่น \\\\dfrac, \\\\sqrt, \\\\left|, \\\\right|, \\\\{, \\\\})
+- ค่าใน "correct" และ "wrong" ต้องเป็น String เสมอ (แม้คำตอบเป็นตัวเลข เช่น 35 หรือ 0 ให้เขียน "35" หรือ "0")
 
 **ตอบกลับเป็น JSON Object ดิบเท่านั้น**:
 {
@@ -15677,6 +15683,7 @@ SEARCH:
 1. เริ่มคัดลอกต่อจากจุดที่ค้างไว้ทันที (ห้ามคัดลอกข้อที่ทำไปแล้วซ้ำอีก)
 2. ระบุ "requires_image", "origin_image_index", "origin_page", "origin_label", "has_answer_image", "answer_image_index", "answer_page", "answer_label", "q", "correct", "wrong", "exp" ตามรูปแบบเดิมทุกประการ
 3. หากรอบนี้คัดลอกจนถึงข้อสุดท้ายของรูปทั้งหมดแล้ว ให้ตั้ง "batch_status.has_more": false แต่หากยังไม่หมด ให้ตั้ง "batch_status.has_more": true พร้อมระบุพิกัดเริ่มต่อในรอบถัดไป
+4. ตอบเป็น JSON Object ดิบที่ JSON.parse() ผ่าน 100% เท่านั้น Escape backslash ใน LaTeX เป็น \\\\ ห้ามขึ้นบรรทัดใหม่ดิบกลางสตริง ห้ามมี comma เกินท้าย และค่า "correct"/"wrong" ต้องเป็น String เสมอ
 
 **ตอบกลับเป็น JSON Object ดิบเท่านั้น**:
 {
@@ -15745,6 +15752,234 @@ SEARCH:
         continuationNote: "",
         batchLogs: []
       };
+    }
+
+    // =========================================================================
+    // ตัวแยกและซ่อม JSON อัจฉริยะ (รองรับสมการ LaTeX ซับซ้อน/ข้อความนอกบล็อก/Quote ซ้อน)
+    // =========================================================================
+    function ceFindBalancedJsonSpan(text, startIdx) {
+      if (!text || startIdx < 0 || startIdx >= text.length) return null;
+      const openCh = text[startIdx];
+      if (openCh !== '{' && openCh !== '[') return null;
+      const closeCh = openCh === '{' ? '}' : ']';
+      let depth = 0;
+      let inString = false;
+      for (let i = startIdx; i < text.length; i++) {
+        const ch = text[i];
+        if (inString) {
+          if (ch === '\\') {
+            i++;
+            continue;
+          }
+          if (ch === '"') {
+            let look = i + 1;
+            while (look < text.length && /\s/.test(text[look])) look++;
+            const nextNonWs = look < text.length ? text[look] : '';
+            if (nextNonWs === '' || nextNonWs === ':' || nextNonWs === '}' || nextNonWs === ']' || nextNonWs === ',') {
+              inString = false;
+            }
+          }
+          continue;
+        }
+        if (ch === '"') {
+          inString = true;
+        } else if (ch === openCh) {
+          depth++;
+        } else if (ch === closeCh) {
+          depth--;
+          if (depth === 0) {
+            return text.slice(startIdx, i + 1);
+          }
+        }
+      }
+      return text.slice(startIdx);
+    }
+
+    function ceSanitizeJsonStringLiterals(src) {
+      if (!src || typeof src !== 'string') return src || '';
+      let out = '';
+      let inString = false;
+      const len = src.length;
+      const latexFollowsN = /^(?:eq\b|e\b|ot\b|otin\b|abla\b|atural\b|ewline\b|exists\b|u\b|i\b|parallel\b|mid\b|leq\b|geq\b|sim\b|subseteq\b|cong\b|approx\b)/;
+
+      for (let i = 0; i < len; i++) {
+        const ch = src[i];
+        if (!inString) {
+          if (ch === '"') {
+            inString = true;
+            out += ch;
+          } else if (ch === ',') {
+            let look = i + 1;
+            while (look < len && /\s/.test(src[look])) look++;
+            if (look < len && (src[look] === '}' || src[look] === ']')) {
+              continue;
+            }
+            out += ch;
+          } else {
+            out += ch;
+          }
+          continue;
+        }
+
+        if (ch === '\r') {
+          if (src[i + 1] !== '\n') out += '\\n';
+          continue;
+        }
+        if (ch === '\n') {
+          out += '\\n';
+          continue;
+        }
+        if (ch === '\t') {
+          out += '\\t';
+          continue;
+        }
+        if (ch === '\\') {
+          const next = src[i + 1];
+          if (next === undefined) {
+            out += '\\\\';
+            continue;
+          }
+          if (next === '\\') {
+            out += '\\\\';
+            i++;
+            continue;
+          }
+          if (next === '"' || next === '/') {
+            out += '\\' + next;
+            i++;
+            continue;
+          }
+          if (next === 'u') {
+            const hex = src.slice(i + 2, i + 6);
+            if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+              out += '\\u' + hex;
+              i += 5;
+              continue;
+            }
+            out += '\\\\';
+            continue;
+          }
+          if (next === 'n') {
+            if (latexFollowsN.test(src.slice(i + 2))) {
+              out += '\\\\';
+            } else {
+              out += '\\n';
+              i++;
+            }
+            continue;
+          }
+          if (next === 'r' || next === 't' || next === 'f' || next === 'b') {
+            const after = src[i + 2];
+            if (after && /[a-zA-Z]/.test(after)) {
+              out += '\\\\';
+            } else {
+              out += '\\' + next;
+              i++;
+            }
+            continue;
+          }
+          out += '\\\\';
+          continue;
+        }
+        if (ch === '"') {
+          let look = i + 1;
+          while (look < len && /\s/.test(src[look])) look++;
+          const nextNonWs = look < len ? src[look] : '';
+          if (nextNonWs === '' || nextNonWs === ':' || nextNonWs === '}' || nextNonWs === ']' || nextNonWs === ',') {
+            inString = false;
+            out += '"';
+          } else {
+            out += '\\"';
+          }
+          continue;
+        }
+        out += ch;
+      }
+      return out;
+    }
+
+    function ceLineQuoteFallbackRepair(str) {
+      return str.split('\n').map(line => {
+        const match = line.match(/^(\s*"[a-zA-Z0-9_]+"\s*:\s*")(.*)("(?:\s*,|\s*)?$)/);
+        if (match) {
+          let middle = match[2]
+            .replace(/\\"/g, '__TEMP_ESC_QUOTE__')
+            .replace(/"/g, '\\"')
+            .replace(/__TEMP_ESC_QUOTE__/g, '\\"');
+          return match[1] + middle + match[3];
+        }
+        const arrItemMatch = line.match(/^(\s*")(.*)("(?:\s*,|\s*)?$)/);
+        if (arrItemMatch && !line.includes(':')) {
+          let middle = arrItemMatch[2]
+            .replace(/\\"/g, '__TEMP_ESC_QUOTE__')
+            .replace(/"/g, '\\"')
+            .replace(/__TEMP_ESC_QUOTE__/g, '\\"');
+          return arrItemMatch[1] + middle + arrItemMatch[3];
+        }
+        return line;
+      }).join('\n');
+    }
+
+    function ceRobustJsonParse(raw, options = {}) {
+      if (!raw || typeof raw !== 'string' || !raw.trim()) {
+        throw new Error("ไม่มีข้อมูล JSON");
+      }
+      const preferArray = Boolean(options.expectArray);
+      const trimmed = raw.trim();
+      const candidates = [];
+
+      // 1. ดึงข้อความจาก Code Fence ```json ... ``` (แม้มีคำเกริ่นนำ/สรุปนอกกรอบ)
+      const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
+      let fenceMatch;
+      while ((fenceMatch = fenceRegex.exec(trimmed)) !== null) {
+        const block = (fenceMatch[1] || '').trim();
+        if (block) candidates.push(block);
+      }
+
+      // 2. ข้อความที่ตัดกรอบหัว-ท้ายแบบเดิม
+      const stripped = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      if (stripped) candidates.push(stripped);
+
+      // 3. สแกนหา JSON span ที่สมดุลจากทั้งข้อความ (ป้องกัน { } ในข้อความอธิบายท้าย/หน้าหลุดเข้ามา)
+      const scanPool = [...candidates];
+      scanPool.forEach(txt => {
+        const firstObj = txt.indexOf('{');
+        const firstArr = txt.indexOf('[');
+        const order = preferArray ? [firstArr, firstObj] : (firstObj !== -1 && (firstArr === -1 || firstObj < firstArr) ? [firstObj, firstArr] : [firstArr, firstObj]);
+        order.forEach(idx => {
+          if (idx !== -1) {
+            const span = ceFindBalancedJsonSpan(txt, idx);
+            if (span) candidates.push(span);
+          }
+        });
+      });
+
+      const uniqueCandidates = Array.from(new Set(candidates.filter(Boolean)));
+      let lastErr = null;
+
+      for (const cand of uniqueCandidates) {
+        // ลอง parse ตรงๆ
+        try {
+          return JSON.parse(cand);
+        } catch (e1) {
+          lastErr = e1;
+        }
+        // ลองซ่อม escape / newline / trailing comma / quote ด้วย state machine
+        const sanitized = ceSanitizeJsonStringLiterals(cand);
+        try {
+          return JSON.parse(sanitized);
+        } catch (e2) {
+          lastErr = e2;
+        }
+        // ลองซ่อม quote รายบรรทัดเพิ่ม
+        try {
+          return JSON.parse(ceLineQuoteFallbackRepair(sanitized));
+        } catch (e3) {
+          lastErr = e3;
+        }
+      }
+
+      throw new Error(`รูปแบบ JSON ไม่สมบูรณ์ (${lastErr ? lastErr.message : 'ไม่สามารถอ่านโครงสร้าง JSON ได้'})`);
     }
 
     // =========================================================================
@@ -16146,6 +16381,10 @@ SEARCH:
       buildCopyExamPrompts();
       const box = document.getElementById('cePromptBox');
       if (!box) return;
+      if (typeof safeCopyToClipboard === 'function') {
+        safeCopyToClipboard(box.value, box, "📋 ก๊อปปี้ Prompt โหมดคัดลอกโจทย์เรียบร้อย!");
+        return;
+      }
       navigator.clipboard.writeText(box.value).then(() => {
         showToast("📋 ก๊อปปี้ Prompt โหมดคัดลอกโจทย์เรียบร้อย!");
       }).catch(() => {
@@ -16164,9 +16403,35 @@ SEARCH:
     }
 
     function normalizeCeQuestionItem(item, idNum) {
-      const qTxt = cleanAiArtifacts(String(item.q ?? item.question ?? ""));
-      const correctTxt = cleanAiArtifacts(String(item.correct ?? ""));
-      const wrongArr = Array.isArray(item.wrong) ? item.wrong.map(w => cleanAiArtifacts(String(w ?? ""))).filter(Boolean) : [];
+      if (!item || typeof item !== 'object') {
+        throw new Error(`ข้อที่ ${idNum}: โครงสร้างข้อสอบไม่ใช่ Object`);
+      }
+      const rawQ = item.q ?? item.question ?? item.problem ?? item.question_text ?? item.text ?? "";
+      const qTxt = cleanAiArtifacts(String(rawQ)).trim();
+
+      const rawOptions = Array.isArray(item.choices) ? item.choices : (Array.isArray(item.options) ? item.options : null);
+      let rawCorrect = item.correct ?? item.answer ?? item.correct_answer ?? item.ans;
+      if ((rawCorrect === undefined || rawCorrect === null || String(rawCorrect).trim() === "") &&
+          rawOptions && typeof item.correctIndex === 'number' && rawOptions[item.correctIndex] !== undefined) {
+        rawCorrect = rawOptions[item.correctIndex];
+      }
+      const correctTxt = rawCorrect !== undefined && rawCorrect !== null ? cleanAiArtifacts(String(rawCorrect)).trim() : "";
+
+      if (!qTxt) {
+        throw new Error(`ข้อที่ ${idNum}: ไม่พบข้อความคำถาม (ฟิลด์ "q")`);
+      }
+      if (!correctTxt) {
+        throw new Error(`ข้อที่ ${idNum}: ไม่พบคำตอบที่ถูกต้อง (ฟิลด์ "correct")`);
+      }
+
+      let wrongArr = [];
+      if (Array.isArray(item.wrong)) {
+        wrongArr = item.wrong.map(w => cleanAiArtifacts(String(w ?? "")).trim()).filter(Boolean);
+      } else if (rawOptions) {
+        wrongArr = rawOptions
+          .map(w => cleanAiArtifacts(String(w ?? "")).trim())
+          .filter(w => w && w !== correctTxt);
+      }
       const choices = shuffleChoicesArray([correctTxt, ...wrongArr]);
       const oImgIdx = parseInt(item.origin_image_index ?? item.image_index ?? item.source_image_index, 10);
       const aImgIdx = parseInt(item.answer_image_index ?? item.solution_image_index, 10);
@@ -16189,6 +16454,9 @@ SEARCH:
         (item.answer_label && String(item.answer_label).trim() !== "")
       );
 
+      const rawExp = item.exp ?? item.explanation ?? item.solution ?? item.full_solution ?? "ไม่มีคำอธิบาย";
+      const expStr = Array.isArray(rawExp) ? rawExp.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join('\n') : String(rawExp);
+
       return {
         id: idNum,
         q: qTxt,
@@ -16196,7 +16464,7 @@ SEARCH:
         wrong: wrongArr,
         choices,
         correctIndex: choices.indexOf(correctTxt),
-        exp: cleanAiArtifacts(String(item.exp ?? item.explanation ?? "ไม่มีคำอธิบาย")),
+        exp: cleanAiArtifacts(expStr),
         requires_image: reqImg,
         origin_image_index: (!isNaN(oImgIdx) && oImgIdx > 0) ? oImgIdx : null,
         origin_page: item.origin_page ?? item.page ?? item.source_page ?? null,
@@ -16208,30 +16476,48 @@ SEARCH:
       };
     }
 
-    function processCeJsonRaw(raw, appendMode = false) {
-      if (!raw || !raw.trim()) throw new Error("ไม่มีข้อมูล JSON");
-      const parsed = parseJsonFlexible(raw);
+    function extractCeQuestionsAndStatus(parsed) {
       let rawQuestions = [];
       let bStatus = null;
 
       if (Array.isArray(parsed)) {
         rawQuestions = parsed;
       } else if (parsed && typeof parsed === 'object') {
-        rawQuestions = Array.isArray(parsed.questions) ? parsed.questions : (Array.isArray(parsed.items) ? parsed.items : (parsed.q ? [parsed] : []));
         bStatus = parsed.batch_status || parsed.status || null;
+        if (Array.isArray(parsed.questions)) rawQuestions = parsed.questions;
+        else if (Array.isArray(parsed.items)) rawQuestions = parsed.items;
+        else if (Array.isArray(parsed.exercises)) rawQuestions = parsed.exercises;
+        else if (Array.isArray(parsed.problems)) rawQuestions = parsed.problems;
+        else if (Array.isArray(parsed.quiz)) rawQuestions = parsed.quiz;
+        else if (Array.isArray(parsed.exam)) rawQuestions = parsed.exam;
+        else if (Array.isArray(parsed.data)) rawQuestions = parsed.data;
+        else if (parsed.data && typeof parsed.data === 'object') {
+          const inner = parsed.data;
+          bStatus = bStatus || inner.batch_status || inner.status || null;
+          rawQuestions = inner.questions || inner.items || inner.exercises || inner.problems || [];
+        } else if (parsed.q !== undefined || parsed.question !== undefined || parsed.problem !== undefined) {
+          rawQuestions = [parsed];
+        }
       }
+      return { rawQuestions, bStatus };
+    }
+
+    function processCeJsonRaw(raw, appendMode = false) {
+      if (!raw || !raw.trim()) throw new Error("ไม่มีข้อมูล JSON");
+      const parsed = ceRobustJsonParse(raw);
+      const { rawQuestions, bStatus } = extractCeQuestionsAndStatus(parsed);
 
       if (!Array.isArray(rawQuestions) || rawQuestions.length === 0) {
-        throw new Error("ไม่พบรายการโจทย์ (questions) ใน JSON");
+        throw new Error('รหัส JSON ไม่ตรงโครงสร้าง: ไม่พบรายการโจทย์ ("questions") หรือคำถาม ("q")');
       }
+
+      const startLen = appendMode ? ceFormData.questions.length : 0;
+      const normalizedNew = rawQuestions.map((item, idx) => normalizeCeQuestionItem(item, startLen + idx + 1));
 
       if (!appendMode) {
         ceFormData.questions = [];
         ceFormData.batchState = createDefaultCeBatchState();
       }
-
-      const startLen = ceFormData.questions.length;
-      const normalizedNew = rawQuestions.map((item, idx) => normalizeCeQuestionItem(item, startLen + idx + 1));
       ceFormData.questions = [...ceFormData.questions, ...normalizedNew];
 
       const roundDone = ceFormData.batchState.currentRound || 1;
@@ -16265,30 +16551,109 @@ SEARCH:
       }
     }
 
+    function runCeJsonImportWithFeedback(rawText, appendMode = false) {
+      try {
+        processCeJsonRaw(rawText, appendMode);
+      } catch (err) {
+        const bSaved = document.getElementById('ceBadgeSaved');
+        if (bSaved) {
+          bSaved.innerText = `❌ รหัส JSON มีปัญหา: ${err.message}`;
+          bSaved.className = "text-[#a4422e] font-black";
+        }
+        showToast(`❌ รหัส JSON มีปัญหา: ${err.message}`);
+        alert(`❌ รหัส JSON ที่ได้จาก AI มีปัญหา (โจทย์จึงไม่ขึ้น):\n${err.message}\n\nคำแนะนำ: ตรวจสอบว่ารหัส JSON จาก AI คัดลอกมาครบทั้งก้อน {...} หรือกดให้ AI เจนใหม่อีกครั้ง`);
+      }
+    }
+
+    function handleCeJsonBoxInput() {
+      const box = document.getElementById('ceJsonBox');
+      if (!box) return;
+      const raw = box.value.trim();
+      const bSaved = document.getElementById('ceBadgeSaved');
+
+      if (!raw) {
+        if (ceFormData.questions.length === 0 && bSaved) {
+          bSaved.innerText = "❌ ยังไม่มีโจทย์ที่คัดลอก";
+          bSaved.className = "text-[#a4422e] font-bold";
+        }
+        return;
+      }
+
+      const isAppendPending = ceFormData.questions.length > 0 && ceFormData.batchState.hasMore && !ceFormData.batchState.isCompleted;
+      if (isAppendPending) {
+        try {
+          const parsed = ceRobustJsonParse(raw);
+          const { rawQuestions } = extractCeQuestionsAndStatus(parsed);
+          if (!Array.isArray(rawQuestions) || rawQuestions.length === 0) {
+            throw new Error('ไม่พบรายการโจทย์ ("questions")');
+          }
+          if (bSaved) {
+            bSaved.innerText = `⏳ พบรอบถัดไป (${rawQuestions.length} ข้อ) — กดปุ่ม "💾 บันทึกจากช่องข้อความด้านขวา" เพื่อต่อท้าย`;
+            bSaved.className = "text-[#bc6c25] font-black";
+          }
+        } catch (err) {
+          if (bSaved) {
+            bSaved.innerText = `❌ รหัส JSON มีปัญหา: ${err.message}`;
+            bSaved.className = "text-[#a4422e] font-black";
+          }
+        }
+        return;
+      }
+
+      try {
+        processCeJsonRaw(raw, false);
+      } catch (err) {
+        if (bSaved) {
+          bSaved.innerText = `❌ รหัส JSON มีปัญหา: ${err.message}`;
+          bSaved.className = "text-[#a4422e] font-black";
+        }
+      }
+    }
+
     async function pasteAndSaveCeJson(appendMode = false) {
       const box = document.getElementById('ceJsonBox');
       if (!box) return;
-      try {
-        const text = await navigator.clipboard.readText();
-        if (!text || !text.trim()) {
-          return showToast("⚠️ คลิปบอร์ดว่างเปล่า");
+
+      let clipText = null;
+      let clipboardError = null;
+
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        try {
+          clipText = await navigator.clipboard.readText();
+        } catch (err) {
+          clipboardError = err;
         }
-        box.value = text;
-        processCeJsonRaw(text, appendMode);
-      } catch (err) {
-        alert("กรุณาใช้ Ctrl+V วางในช่องข้อความ แล้วกด 'บันทึกจากช่องข้อความด้านขวา': " + err.message);
+      } else {
+        clipboardError = new Error("Clipboard API ไม่พร้อมใช้งาน");
       }
+
+      if (clipboardError) {
+        if (typeof smartPasteIntoTextarea === 'function') {
+          await smartPasteIntoTextarea(box, {
+            clearFirst: true,
+            onAfterText: (txt) => runCeJsonImportWithFeedback(txt, appendMode)
+          });
+          return;
+        }
+        alert(`⚠️ เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ดอัตโนมัติ (${clipboardError.message})\nกรุณากด Ctrl+V วางในช่องข้อความด้านขวา แล้วกด "💾 บันทึกจากช่องข้อความด้านขวา"`);
+        box.focus();
+        return;
+      }
+
+      if (!clipText || !clipText.trim()) {
+        showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้รหัส JSON ก่อนกดวาง");
+        return;
+      }
+
+      box.value = clipText;
+      runCeJsonImportWithFeedback(clipText, appendMode);
     }
 
     function applyCeJsonBoxManually() {
       const box = document.getElementById('ceJsonBox');
       if (!box || !box.value.trim()) return alert("ช่อง JSON ยังว่างอยู่ครับ");
       const shouldAppend = ceFormData.questions.length > 0 && ceFormData.batchState.hasMore && !ceFormData.batchState.isCompleted;
-      try {
-        processCeJsonRaw(box.value, shouldAppend);
-      } catch (err) {
-        alert("รูปแบบ JSON ผิดพลาด: " + err.message);
-      }
+      runCeJsonImportWithFeedback(box.value, shouldAppend);
     }
 
     function markCeBatchCompleteManually() {
@@ -16304,6 +16669,7 @@ SEARCH:
     function clearCeJsonBox() {
       const box = document.getElementById('ceJsonBox');
       if (box) box.value = "";
+      updateCeBadges();
     }
 
     function resetCopyExamDefaults(askConfirm = true) {
@@ -16702,7 +17068,6 @@ SEARCH:
         }
       }
 
-      // คัดกรองและสร้าง HTML โจทย์ (มีข้อความนำหน้าและต่อท้ายคนละสี + ปุ่มกดดูรูปโจทย์ทั้งตอนทำและตอนเฉลย)
       const rendered = renderCeQuestionWithScreeningHtml(q, imgs, {
         includeAnswerDetail: false,
         clickableSuffix: true
@@ -16853,7 +17218,6 @@ SEARCH:
 
       const info = screenCeQuestionMedia(q, imgs, q.id, { includeAnswerDetail: true });
 
-      // ปุ่มกดดูรูปของโจทย์ในตอนเฉลย (ให้ดูรูปโจทย์แบบกดดูได้ทั้งตอนทำและตอนเฉลย)
       let questionMediaHtml = "";
       if (info.hasOriginImg) {
         questionMediaHtml = `
@@ -16868,7 +17232,6 @@ SEARCH:
         `;
       }
 
-      // เตรียมลิงก์/ปุ่มเปิดดูรูปเฉลย (เห็นเฉพาะหลังตอบแล้วเท่านั้น)
       const ansImgIdx = info.answerImgIdx;
       const ansLabelParts = [];
       if (q.answer_label) ansLabelParts.push(q.answer_label);
@@ -17179,11 +17542,120 @@ SEARCH:
     }
 
     // =========================================================================
-    // HOOKS เชื่อมโหมด 4 & แก้จุดเชื่อมต่อข้ามบล็อกอย่างปลอดภัย
+    // HOOKS เชื่อมโหมด 4 & อัปเกรดระบบแยก Error คลิปบอร์ด/JSON ครบทุกโหมด
     // =========================================================================
     (function installCopyExamAndSystemHooks() {
       if (window.__copyExamHooksInstalled) return;
       window.__copyExamHooksInstalled = true;
+
+      // 0. อัปเกรดตัวแปลง JSON กลางให้รองรับ LaTeX และโครงสร้างซับซ้อนทั้งโหมด 1, 2, 3 และ 4
+      if (typeof window.parseJsonFlexible === 'function' && !window.parseJsonFlexible.__patchedCe36) {
+        const origParseFlex = window.parseJsonFlexible;
+        const patchedParseFlex = function(raw) {
+          try {
+            return ceRobustJsonParse(raw, { expectArray: false });
+          } catch (robustErr) {
+            try {
+              return origParseFlex(raw);
+            } catch (_) {
+              throw robustErr;
+            }
+          }
+        };
+        patchedParseFlex.__patchedCe36 = true;
+        window.parseJsonFlexible = patchedParseFlex;
+      }
+
+      if (typeof window.bulletproofJsonParse === 'function' && !window.bulletproofJsonParse.__patchedCe36) {
+        const origBulletproof = window.bulletproofJsonParse;
+        const patchedBulletproof = function(raw) {
+          try {
+            return ceRobustJsonParse(raw, { expectArray: true });
+          } catch (robustErr) {
+            try {
+              return origBulletproof(raw);
+            } catch (_) {
+              throw robustErr;
+            }
+          }
+        };
+        patchedBulletproof.__patchedCe36 = true;
+        window.bulletproofJsonParse = patchedBulletproof;
+      }
+
+      // แยก Error การอ่านคลิปบอร์ดออกจาก Error ของ JSON ในโหมด 1 และ โหมด 2 ด้วย
+      const createSafePasteAndSave = (boxId, onSaveFn, badgeId = null) => {
+        return async function(...args) {
+          const box = document.getElementById(boxId);
+          if (!box) return;
+          let clipText = null;
+          let clipErr = null;
+          if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+            try {
+              clipText = await navigator.clipboard.readText();
+            } catch (e) {
+              clipErr = e;
+            }
+          } else {
+            clipErr = new Error("Clipboard API ไม่พร้อมใช้งาน");
+          }
+
+          if (clipErr) {
+            if (typeof smartPasteIntoTextarea === 'function') {
+              await smartPasteIntoTextarea(box, {
+                clearFirst: true,
+                onAfterText: () => onSaveFn(...args)
+              });
+              return;
+            }
+            alert(`⚠️ เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ดอัตโนมัติ (${clipErr.message})\nกรุณากด Ctrl+V วางในช่องข้อความโดยตรง`);
+            box.focus();
+            return;
+          }
+
+          if (!clipText || !clipText.trim()) {
+            showToast("⚠️ คลิปบอร์ดว่างเปล่า กรุณาก๊อปปี้รหัส JSON ก่อนครับ");
+            return;
+          }
+          box.value = clipText;
+          try {
+            onSaveFn(...args);
+          } catch (saveErr) {
+            if (badgeId) {
+              const badge = document.getElementById(badgeId);
+              if (badge) {
+                badge.innerText = `❌ รหัส JSON มีปัญหา: ${saveErr.message}`;
+                badge.className = "text-[#a4422e] font-black";
+              }
+            }
+            alert(`❌ รหัส JSON ที่นำมาวางมีปัญหา:\n${saveErr.message}`);
+          }
+        };
+      };
+
+      if (typeof window.pasteAndSaveEpR1 === 'function' && typeof window.saveEpR1FromBox === 'function') {
+        window.pasteAndSaveEpR1 = createSafePasteAndSave('epJsonR1Box', () => window.saveEpR1FromBox(false), 'epBadgeR1Saved');
+      }
+      if (typeof window.pasteAndSaveEpR2 === 'function' && typeof window.saveEpR2FromBox === 'function') {
+        window.pasteAndSaveEpR2 = createSafePasteAndSave('epJsonR2Box', () => window.saveEpR2FromBox(false), 'epBadgeR2Saved');
+      }
+      if (typeof window.pasteAndSaveEpR3 === 'function' && typeof window.saveEpR3FromBox === 'function') {
+        window.pasteAndSaveEpR3 = createSafePasteAndSave('epJsonR3Box', () => window.saveEpR3FromBox(false), 'epBadgeR3Saved');
+      }
+      if (typeof window.pasteAndSaveStories === 'function' && typeof window.saveStoriesFromJson === 'function') {
+        window.pasteAndSaveStories = createSafePasteAndSave('jsonStoryBox', () => window.saveStoriesFromJson(), 'badgeStorySaved');
+      }
+      if (typeof window.pasteAndSaveCloze === 'function' && typeof window.saveClozeCards === 'function') {
+        window.pasteAndSaveCloze = createSafePasteAndSave('jsonClozeBox', () => window.saveClozeCards(), 'badgeClozeSaved');
+      }
+      if (typeof window.pasteAndSaveRound === 'function' && typeof window.saveJsonToRound === 'function') {
+        window.pasteAndSaveRound = async function(roundKey) {
+          const boxId = roundKey === 'round1' ? 'jsonRound1Box' : 'jsonRound2Box';
+          const badgeId = roundKey === 'round1' ? 'badgeRound1Saved' : 'badgeRound2Saved';
+          const runner = createSafePasteAndSave(boxId, () => window.saveJsonToRound(roundKey), badgeId);
+          return runner();
+        };
+      }
 
       const activeBtnCls = "flex-1 min-w-[160px] bg-[#606c38] text-[#fefae0] font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm transition shadow-xs border border-[#4d572d]";
       const idleBtnCls = "flex-1 min-w-[160px] bg-white/85 hover:bg-white text-[#42392e] border border-[#cfc3af] font-black py-2.5 px-3 rounded-xl text-xs sm:text-sm transition shadow-xs";
@@ -17320,7 +17792,6 @@ SEARCH:
           document.getElementById('inspectMismatchBanner')?.classList.add('hidden');
           document.getElementById('inspectChoiceEditHint')?.classList.remove('hidden');
 
-          // แสดงหน้าตรวจรูปภาพคู่ (รูปโจทย์ + รูปเฉลย) ใน #inspectImageSection
           if (imgSection) {
             imgSection.classList.remove('hidden');
             if (canvasEl) canvasEl.classList.add('hidden');
@@ -17413,7 +17884,6 @@ SEARCH:
             `;
           }
 
-          // แสดงตัวโจทย์พร้อมข้อความนำหน้า & ต่อท้ายสีที่แตกต่างกันชัดเจน
           const renderedQ = renderCeQuestionWithScreeningHtml(q, imgs, {
             includeAnswerDetail: true,
             clickableSuffix: false
@@ -17745,7 +18215,7 @@ SEARCH:
       document.addEventListener('fullscreenchange', syncFullscreenClass);
       document.addEventListener('webkitfullscreenchange', syncFullscreenClass);
 
-      // 11. Boot โหมด 4 เมื่อโหลดหน้าเว็บ
+      // 11. Boot โหมด 4 และผูก input listener ให้ #ceJsonBox เมื่อโหลดหน้าเว็บ
       const bootCopyExam = () => {
         try {
           const raw = localStorage.getItem("AI_QUIZ_LOCAL_FORM_STATE");
@@ -17762,6 +18232,13 @@ SEARCH:
             }
           }
         } catch (_) {}
+
+        const ceBoxEl = document.getElementById('ceJsonBox');
+        if (ceBoxEl && ceBoxEl.dataset.ceInputBound !== 'true') {
+          ceBoxEl.dataset.ceInputBound = 'true';
+          ceBoxEl.addEventListener('input', handleCeJsonBoxInput);
+        }
+
         renderCeGalleryThumbnails();
         buildCopyExamPrompts();
         updateCeBadges();
