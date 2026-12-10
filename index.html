@@ -14196,7 +14196,6 @@ SEARCH:
 <!-- [/BLOCK:33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME] -->
 
 <!-- [BLOCK:34_JS_DEV_CONSOLE_SAVE_TEST_INJECT] -->
-<script>
 // =========================================================================
 // DEV CONSOLE BAR: Save / Load Snapshot, Stage Injection & Single-Button Self-Test
 // =========================================================================
@@ -14210,6 +14209,8 @@ SEARCH:
   const KEY_LEARNER_ID = 'AI_QUIZ_LEARNER_ID';
   const KEY_LEARNER_NAME = 'AI_QUIZ_LEARNER_NAME';
   const KEY_SESSION_SNAPSHOT = 'AI_QUIZ_ACTIVE_SESSION_SNAPSHOT';
+  const KEY_STD_PDF = 'AI_QUIZ_STD_PDF_MODE_STATE';
+  const KEY_SERVER_CACHE = 'AI_QUIZ_SERVER_LESSONS_CACHE_V1';
   const KEY_SNAPSHOT_BAR = 'AI_QUIZ_DEV_CONSOLE_SNAPSHOT_V1';
   const TRACKED_STORAGE_KEYS = [
     KEY_MASTER,
@@ -14217,7 +14218,9 @@ SEARCH:
     KEY_FORM_STATE,
     KEY_LEARNER_ID,
     KEY_LEARNER_NAME,
-    KEY_SESSION_SNAPSHOT
+    KEY_SESSION_SNAPSHOT,
+    KEY_STD_PDF,
+    KEY_SERVER_CACHE
   ];
   const SKIPPED = 'skipped';
 
@@ -14371,105 +14374,360 @@ SEARCH:
     }
   }
 
-  function buildStageSampleModule(stageKey) {
+  function buildStageSampleStandardModule(stageKey) {
     return {
-      id: 'dev-stage-' + stageKey,
-      title: 'Dev Stage: ' + stageKey,
+      id: 'dev-std-' + stageKey,
+      title: 'Dev Standard: ' + stageKey,
+      numQuestions: 2,
+      round1Policy: 'no_image',
+      round2Policy: 'no_image',
+      readingTimeLimit: 1,
+      extraReq: '',
+      sourceFileName: 'dev_std.xlsx',
+      isCompleted: false,
       pdfMode: false,
       uploadedPdfs: [],
       uploadedImages: [],
       quizSets: {
         round1: [
           {
-            id: 101,
+            id: 1,
             q: 'คำถามตัวอย่างรอบที่ 1 (' + stageKey + ')',
             correct: 'ตัวเลือก ก',
             wrong: ['ตัวเลือก ข', 'ตัวเลือก ค', 'ตัวเลือก ง'],
+            choices: ['ตัวเลือก ก', 'ตัวเลือก ข', 'ตัวเลือก ค', 'ตัวเลือก ง'],
+            correctIndex: 0,
             exp: 'คำอธิบายประกอบสำหรับทดสอบด่าน ' + stageKey,
-            pdf_page: 1
+            attempts: 0,
+            wrongCount: 0,
+            isFirstTryCorrect: null,
+            isDisputed: false
           }
         ],
         round2: [
           {
-            id: 201,
+            id: 1,
             q: 'คำถามตัวอย่างรอบที่ 2 (' + stageKey + ')',
             correct: 'คำตอบที่ถูกต้อง',
             wrong: ['ตัวเลือก 1', 'ตัวเลือก 2', 'ตัวเลือก 3'],
-            exp: 'คำอธิบายรอบที่ 2'
+            choices: ['คำตอบที่ถูกต้อง', 'ตัวเลือก 1', 'ตัวเลือก 2', 'ตัวเลือก 3'],
+            correctIndex: 0,
+            exp: 'คำอธิบายรอบที่ 2',
+            attempts: 0,
+            wrongCount: 0,
+            isFirstTryCorrect: null,
+            isDisputed: false
           }
         ],
-        cloze: []
+        cloze: [
+          { id: 1, prompt: 'กฎของโอห์ม V = ____', hidden: 'I × R', note: 'สูตรพื้นฐาน', revealed: false, mastered: false }
+        ]
       },
-      stories: ['เรื่องสั้นตัวอย่างสำหรับทดสอบระบบ']
+      stories: [
+        { order: 1, title: 'เรื่องอ่านเล่นก่อนเรียน (Dev)', content: 'A: ลองทดสอบระบบ\nB: อ่านลื่นเลย!', damage_summary: 'ทริกทดสอบรอบแรก' },
+        { order: 2, title: 'เรื่องอ่านเล่นหลังสอบ (Dev)', content: 'A: สอบเสร็จแล้ว\nB: เยี่ยมมาก!', damage_summary: 'ทริกสรุปปลายภาค' }
+      ]
     };
+  }
+
+  function buildStageSampleExamPaperModule() {
+    const r1 = {
+      id: 1,
+      title: 'โจทย์ข้อสอบจำลอง (Dev)',
+      q: 'จงหาค่า x จากสมการ $2x + 4 = 10$',
+      correct: '3',
+      wrong: ['1', '2', '4', '5', '6'],
+      choices: ['3', '1', '2', '4', '5', '6'],
+      correctIndex: 0,
+      full_solution: [
+        {
+          step_number: 1,
+          step_title: 'ย้ายข้างแก้สมการ',
+          left_examples: ['ตัวอย่าง: $x + 2 = 5 \\Rightarrow x = 3$'],
+          center_main: '$2x = 10 - 4 = 6 \\Rightarrow x = 3$',
+          right_tutor: { goal: 'หาค่า x', clue_and_reason: 'มี +4', tool_and_reason: 'ย้ายข้างลบและหาร', result: 'x = 3', next_problem: 'ไม่มี' }
+        }
+      ]
+    };
+    const stepQ = {
+      id: 1,
+      step_number: 1,
+      step_title: 'ย้ายข้างสมการ',
+      principle: 'ย้ายตัวเลขไปอีกฝั่งโดยสลับเครื่องหมาย',
+      examples: ['ตัวอย่าง: $x + 1 = 4 \\Rightarrow x = 3$'],
+      q: 'ถ้า $x + 5 = 9$ แล้ว $x$ เท่ากับเท่าใด',
+      correct: '4',
+      wrong: ['2', '3', '5'],
+      choices: ['4', '2', '3', '5'],
+      correctIndex: 0,
+      exp: '$x = 9 - 5 = 4$'
+    };
+    const simQ = {
+      id: 1,
+      q: 'จงหาค่า x จากสมการ $3x + 3 = 12$',
+      correct: '3',
+      wrong: ['1', '2', '4'],
+      choices: ['3', '1', '2', '4'],
+      correctIndex: 0,
+      exp: '$3x = 9 \\Rightarrow x = 3$'
+    };
+    return {
+      id: 'dev-ep-sample',
+      title: 'Dev Exam Paper Sample',
+      moduleMode: 'exam_from_paper',
+      numQuestions: 1,
+      sourceFileName: 'dev_ep.xlsx',
+      isCompleted: false,
+      pdfMode: false,
+      uploadedPdfs: [],
+      uploadedImages: [],
+      examPaperData: {
+        round1Question: r1,
+        steps: [{ step_number: 1, step_title: 'ย้ายข้างสมการ', principle: stepQ.principle, examples: stepQ.examples, questions: [stepQ] }],
+        formulas: [{ id: 1, name: 'ย้ายข้างสมการ', formula: '$ax + b = c \\Rightarrow x = \\dfrac{c-b}{a}$', usage_note: 'ใช้แก้สมการเชิงเส้น' }],
+        formulaReminder: 'จำรูปแบบการย้ายข้างให้แม่นยำ',
+        similarQuestions: [simQ],
+        extraPractice: [],
+        croppedImageDataUrl: ''
+      },
+      quizSets: { round1: [r1], round2: [stepQ, simQ], cloze: [] },
+      stories: []
+    };
+  }
+
+  function buildStageSampleReadingModule() {
+    const art = { article_index: 1, title: 'บทความจำลอง (Dev)', exercise_ref: 'ข้อ 1', content: '📌 ประโยคที่ 1 ของบทความ\n💡 ประโยคที่ 2 ของบทความ' };
+    const prac = {
+      id: 1,
+      article_index: 1,
+      article_title: art.title,
+      q: 'ใจความสำคัญของบทความคือข้อใด',
+      correct: 'ทดสอบอ่านจับใจความ',
+      wrong: ['ไม่เกี่ยวกับบทความ', 'ข้อมูลผิด', 'ไม่มีข้อนี้'],
+      choices: ['ทดสอบอ่านจับใจความ', 'ไม่เกี่ยวกับบทความ', 'ข้อมูลผิด', 'ไม่มีข้อนี้'],
+      correctIndex: 0,
+      exp: 'อ้างอิงจากประโยคที่ 1 และ 2'
+    };
+    const real = {
+      id: 1,
+      q: 'แบบฝึกหัดจริงจากรูปจำลองข้อที่ 1',
+      correct: 'คำตอบจริง',
+      wrong: ['ตัวลวง 1', 'ตัวลวง 2', 'ตัวลวง 3'],
+      choices: ['คำตอบจริง', 'ตัวลวง 1', 'ตัวลวง 2', 'ตัวลวง 3'],
+      correctIndex: 0,
+      exp: 'คำอธิบายแบบฝึกหัดจริง'
+    };
+    return {
+      id: 'dev-re-sample',
+      title: 'Dev Reading Sample',
+      moduleMode: 'reading_exercise',
+      numQuestions: 1,
+      sourceFileName: 'dev_re.xlsx',
+      isCompleted: false,
+      pdfMode: false,
+      uploadedPdfs: [],
+      uploadedImages: [],
+      readingExerciseData: {
+        articles: [art],
+        practiceByArticle: { '1': [prac] },
+        realExercises: [real]
+      },
+      quizSets: { round1: [prac], round2: [real], cloze: [] },
+      stories: []
+    };
+  }
+
+  function hideAllPagesForInjection() {
+    [
+      'setupDashboardPage',
+      'learnerPortalPage',
+      'examPortalPage',
+      'examPaperPortalPage',
+      'readingExercisePortalPage',
+      'copyExamPortalPage',
+      'clozePracticePage',
+      'resultSection',
+      'monitorModal'
+    ].forEach(id => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+  }
+
+  function ensureModuleOfMode(modeName) {
+    const mods = Array.isArray(getModulesRef()) ? getModulesRef().slice() : [];
+    let idx = mods.findIndex(m => {
+      if (modeName === 'exam_from_paper') return m && m.moduleMode === 'exam_from_paper' && m.examPaperData;
+      if (modeName === 'reading_exercise') return m && m.moduleMode === 'reading_exercise' && m.readingExerciseData;
+      return m && (!m.moduleMode || m.moduleMode === 'standard') && m.quizSets;
+    });
+    if (idx === -1) {
+      const sample = modeName === 'exam_from_paper'
+        ? buildStageSampleExamPaperModule()
+        : (modeName === 'reading_exercise' ? buildStageSampleReadingModule() : buildStageSampleStandardModule(modeName));
+      mods.push(sample);
+      setModulesRef(mods);
+      idx = mods.length - 1;
+    }
+    setActiveIdxRef(idx);
+    setActiveExamRef(mods[idx]);
+    return { mod: mods[idx], idx };
   }
 
   function runDevStageInjection(explicitStage) {
     const selectEl = document.getElementById('devInjectStageSelect');
     const stage = String(explicitStage || (selectEl && selectEl.value) || 'dashboard').trim();
-    const mods = Array.isArray(getModulesRef()) ? getModulesRef() : [];
-    if (mods.length === 0) {
-      setModulesRef([buildStageSampleModule(stage)]);
-      setActiveIdxRef(0);
+    window.__devInjectModeActive = stage !== 'dashboard';
+
+    if (stage === 'dashboard') {
+      hideAllPagesForInjection();
+      if (typeof window.setActivePortalMode === 'function') window.setActivePortalMode('browse');
+      document.getElementById('setupDashboardPage')?.classList.remove('hidden');
+      try { if (typeof window.loadModuleIntoDashboard === 'function' && getModulesRef()?.length) window.loadModuleIntoDashboard(getActiveIdxRef() || 0); } catch (_) {}
+    } else if (stage === 'ep_monitor' || stage === 'monitor') {
+      if (typeof window.renderMockMonitorLearners === 'function') window.renderMockMonitorLearners();
+      if (typeof window.openMonitorModal === 'function') window.openMonitorModal();
+      toggleDevConsoleBar(true);
+    } else if (stage === 'inspect_std' || stage === 'inspector') {
+      document.getElementById('monitorModal')?.classList.add('hidden');
+      if (typeof currentFormQuizSets !== 'undefined' && (!currentFormQuizSets.round1 || currentFormQuizSets.round1.length === 0)) {
+        const s = buildStageSampleStandardModule('inspect');
+        currentFormQuizSets.round1 = s.quizSets.round1;
+        currentFormQuizSets.round2 = s.quizSets.round2;
+        currentFormQuizSets.cloze = s.quizSets.cloze;
+      }
+      try { if (typeof window.openInspectorForSet === 'function') window.openInspectorForSet('round1'); } catch (_) {}
+    } else if (stage === 'inspect_ep') {
+      document.getElementById('monitorModal')?.classList.add('hidden');
+      if (typeof epFormData !== 'undefined' && !epFormData.round1Question) {
+        const s = buildStageSampleExamPaperModule();
+        epFormData.round1Question = s.examPaperData.round1Question;
+        epFormData.steps = s.examPaperData.steps;
+        epFormData.formulas = s.examPaperData.formulas;
+        epFormData.similarQuestions = s.examPaperData.similarQuestions;
+      }
+      try { if (typeof window.openInspectorForSet === 'function') window.openInspectorForSet('ep_round1'); } catch (_) {}
+    } else if (stage === 'inspect_re') {
+      document.getElementById('monitorModal')?.classList.add('hidden');
+      if (typeof reFormData !== 'undefined' && (!reFormData.articles || reFormData.articles.length === 0)) {
+        const s = buildStageSampleReadingModule();
+        reFormData.articles = s.readingExerciseData.articles;
+        reFormData.practiceByArticle = s.readingExerciseData.practiceByArticle;
+        reFormData.realExercises = s.readingExerciseData.realExercises;
+      }
+      try { if (typeof window.openInspectorForSet === 'function') window.openInspectorForSet('re_practice'); } catch (_) {}
+    } else if (stage === 'test_emoji_tts' || stage === 'emoji+tts' || stage === 'emoji_tts') {
+      try {
+        if (typeof window.triggerFloatingEmojiBubble === 'function') {
+          window.triggerFloatingEmojiBubble('🎉', 'DevConsole', 'ทดสอบ Emoji + TTS');
+        }
+        if (typeof window.speakTextAtRate15 === 'function') {
+          window.speakTextAtRate15('ทดสอบเสียงอ่านอัตโนมัติความเร็วหนึ่งจุดห้าเท่า', 'DevConsole', 1.5);
+        }
+      } catch (_) {}
+    } else if (stage === 'fill_all_forms') {
+      hideAllPagesForInjection();
+      document.getElementById('setupDashboardPage')?.classList.remove('hidden');
+      try {
+        const stdMod = buildStageSampleStandardModule('fill');
+        const epMod = buildStageSampleExamPaperModule();
+        const reMod = buildStageSampleReadingModule();
+        const topicEl = document.getElementById('topicInput');
+        if (topicEl) topicEl.value = stdMod.title;
+        if (typeof currentFormQuizSets !== 'undefined') {
+          currentFormQuizSets.round1 = stdMod.quizSets.round1;
+          currentFormQuizSets.round2 = stdMod.quizSets.round2;
+          currentFormQuizSets.cloze = stdMod.quizSets.cloze;
+        }
+        if (typeof currentFormStories !== 'undefined') currentFormStories = stdMod.stories;
+        if (typeof epFormData !== 'undefined') {
+          epFormData.round1Question = epMod.examPaperData.round1Question;
+          epFormData.steps = epMod.examPaperData.steps;
+          epFormData.formulas = epMod.examPaperData.formulas;
+          epFormData.similarQuestions = epMod.examPaperData.similarQuestions;
+        }
+        if (document.getElementById('epTopicInput')) document.getElementById('epTopicInput').value = epMod.title;
+        if (typeof reFormData !== 'undefined') {
+          reFormData.articles = reMod.readingExerciseData.articles;
+          reFormData.practiceByArticle = reMod.readingExerciseData.practiceByArticle;
+          reFormData.realExercises = reMod.readingExerciseData.realExercises;
+        }
+        if (document.getElementById('reTopicInput')) document.getElementById('reTopicInput').value = reMod.title;
+        if (typeof window.ceFormData === 'object' && window.ceFormData) window.ceFormData.topic = 'Dev Copy Exam';
+        if (typeof window.updateAllStepBadges === 'function') window.updateAllStepBadges();
+        if (typeof window.updateEpBadges === 'function') window.updateEpBadges();
+        if (typeof window.updateReBadges === 'function') window.updateReBadges();
+        if (typeof window.buildAllPrompts === 'function') window.buildAllPrompts();
+        if (typeof window.buildExamPaperPrompts === 'function') window.buildExamPaperPrompts();
+        if (typeof window.buildReadingExercisePrompts === 'function') window.buildReadingExercisePrompts();
+      } catch (_) {}
+    } else if (stage.startsWith('ep_')) {
+      hideAllPagesForInjection();
+      const { mod } = ensureModuleOfMode('exam_from_paper');
+      try { if (typeof window.launchExamFromPaperModule === 'function') window.launchExamFromPaperModule(mod); } catch (_) {}
+      if (typeof epRuntime !== 'undefined') {
+        if (stage === 'ep_stage1') epRuntime.stage = 'stage1';
+        else if (stage === 'ep_steps') {
+          epRuntime.stage = 'steps';
+          epRuntime.initialInCurrentStage = Math.max(1, (epRuntime.stepQuestionsQueue || []).length);
+        } else if (stage === 'ep_formulas') {
+          epRuntime.stage = 'formulas';
+          epRuntime.initialInCurrentStage = Math.max(1, (epRuntime.formulasList || []).length);
+        } else if (stage === 'ep_similar') {
+          epRuntime.stage = 'similar';
+          epRuntime.initialInCurrentStage = Math.max(1, (epRuntime.similarQuestionsQueue || []).length);
+        } else if (stage === 'ep_final') {
+          epRuntime.stage = 'final';
+          epRuntime.initialInCurrentStage = 1;
+        }
+      }
+      if (stage === 'ep_result') {
+        try { if (typeof window.finishExamPaperSession === 'function') window.finishExamPaperSession(1, 1); } catch (_) {}
+      } else {
+        try { if (typeof window.renderCurrentEpQuestion === 'function') window.renderCurrentEpQuestion(); } catch (_) {}
+      }
+    } else if (stage.startsWith('re_')) {
+      hideAllPagesForInjection();
+      const { mod } = ensureModuleOfMode('reading_exercise');
+      try { if (typeof window.launchReadingExerciseModule === 'function') window.launchReadingExerciseModule(mod); } catch (_) {}
+      if (stage === 're_real' && typeof reRuntime !== 'undefined') {
+        reRuntime.stage = 'real';
+        reRuntime.initialInStage = Math.max(1, (reRuntime.realQueue || []).length);
+        try { if (typeof window.renderCurrentReQuestion === 'function') window.renderCurrentReQuestion(); } catch (_) {}
+      } else if (stage === 're_result') {
+        try { if (typeof window.finishReadingExerciseSession === 'function') window.finishReadingExerciseSession(); } catch (_) {}
+      }
+    } else {
+      hideAllPagesForInjection();
+      const { mod, idx } = ensureModuleOfMode('standard');
+      if (stage === 'std_story1') {
+        document.getElementById('setupDashboardPage')?.classList.remove('hidden');
+        try { if (typeof window.showStoryReader === 'function') window.showStoryReader(1, () => {}); } catch (_) {}
+      } else if (stage === 'std_doc_r1') {
+        document.getElementById('setupDashboardPage')?.classList.remove('hidden');
+        try { if (typeof window.openDocumentReaderAt === 'function') window.openDocumentReaderAt(0); } catch (_) {}
+      } else if (stage === 'std_r1' || stage === 'mode1' || stage === 'round1') {
+        setRoundModeRef('round1');
+        try { if (typeof window.startQuiz === 'function') window.startQuiz('round1'); } catch (_) {}
+      } else if (stage === 'std_cloze' || stage === 'mode3' || stage === 'cloze') {
+        try { if (typeof window.startClozePracticeScreen === 'function') window.startClozePracticeScreen(); } catch (_) {}
+      } else if (stage === 'std_doc_r2') {
+        document.getElementById('setupDashboardPage')?.classList.remove('hidden');
+        try { if (typeof window.openDocumentReaderBeforeRound2 === 'function') window.openDocumentReaderBeforeRound2(); } catch (_) {}
+      } else if (stage === 'std_r2' || stage === 'mode2' || stage === 'round2') {
+        setRoundModeRef('round2');
+        try { if (typeof window.startQuiz === 'function') window.startQuiz('round2'); } catch (_) {}
+      } else if (stage === 'std_story2') {
+        document.getElementById('setupDashboardPage')?.classList.remove('hidden');
+        try { if (typeof window.showStoryReader === 'function') window.showStoryReader(2, () => {}); } catch (_) {}
+      } else if (stage === 'std_result') {
+        setRoundModeRef('round2');
+        try { if (typeof window.showFinalExamResults === 'function') window.showFinalExamResults(); } catch (_) {}
+      } else {
+        try { if (typeof window.launchExamFromModule === 'function') window.launchExamFromModule(idx); } catch (_) {}
+      }
     }
 
-    switch (stage) {
-      case 'mode1':
-      case 'round1':
-        setRoundModeRef(1);
-        try { if (typeof window.launchExamFromModule === 'function') window.launchExamFromModule(getActiveIdxRef() || 0); } catch (_) {}
-        break;
-      case 'mode2':
-      case 'round2':
-        setRoundModeRef(2);
-        try { if (typeof window.launchExamFromModule === 'function') window.launchExamFromModule(getActiveIdxRef() || 0); } catch (_) {}
-        break;
-      case 'mode3':
-      case 'cloze':
-        setRoundModeRef(3);
-        try { if (typeof window.launchExamFromModule === 'function') window.launchExamFromModule(getActiveIdxRef() || 0); } catch (_) {}
-        break;
-      case 'monitor': {
-        const modal = document.getElementById('monitorModal');
-        if (modal) modal.classList.remove('hidden');
-        toggleDevConsoleBar(true);
-        break;
-      }
-      case 'inspector':
-        try { if (typeof window.openInspectorForSet === 'function') window.openInspectorForSet('round1'); } catch (_) {}
-        break;
-      case 'emoji+tts':
-      case 'emoji_tts':
-        try {
-          if (typeof window.triggerFloatingEmojiBubble === 'function') {
-            window.triggerFloatingEmojiBubble('🎉', 'DevConsole', 'ทดสอบ Emoji + TTS');
-          }
-          if (typeof window.speakTextAtRate15 === 'function') {
-            window.speakTextAtRate15('ทดสอบเสียงอ่านอัตโนมัติ', 'DevConsole', 1.2);
-          }
-        } catch (_) {}
-        break;
-      case 'fill_all_forms': {
-        try {
-          const sampleMod = buildStageSampleModule('fill_all_forms');
-          if (typeof window.epFormData === 'object' && window.epFormData) {
-            window.epFormData.topic = sampleMod.title;
-          }
-          if (typeof window.reFormData === 'object' && window.reFormData) {
-            window.reFormData.topic = sampleMod.title;
-          }
-          if (typeof window.ceFormData === 'object' && window.ceFormData) {
-            window.ceFormData.topic = sampleMod.title;
-          }
-        } catch (_) {}
-        break;
-      }
-      case 'dashboard':
-      default:
-        try { if (typeof window.loadModuleIntoDashboard === 'function') window.loadModuleIntoDashboard(getActiveIdxRef() || 0); } catch (_) {}
-        break;
-    }
-
+    try { if (typeof window.updateFloatingPracticeBarVisibility === 'function') window.updateFloatingPracticeBarVisibility(); } catch (_) {}
     refreshDevPackUi();
     notifyDev('ฉีดสถานะด่าน: ' + stage);
     return stage;
@@ -14533,6 +14791,7 @@ SEARCH:
       uploadedPdfs: window.uploadedPdfs,
       uploadedImages: window.uploadedImages,
       currentFormPdfs: window.currentFormPdfs,
+      serverMemCache: window.__srvServerLessonsMemoryCache,
       storage: {}
     };
     TRACKED_STORAGE_KEYS.forEach(k => {
@@ -14553,6 +14812,7 @@ SEARCH:
       window.uploadedPdfs = backup.uploadedPdfs;
       window.uploadedImages = backup.uploadedImages;
       window.currentFormPdfs = backup.currentFormPdfs;
+      window.__srvServerLessonsMemoryCache = backup.serverMemCache;
     } finally {
       Object.keys(backup.storage || {}).forEach(key => {
         try {
@@ -14946,6 +15206,7 @@ SEARCH:
         const report = await runCombinedSelfTest();
         button.dataset.selfTestResult = JSON.stringify(report);
         button.innerText = report.ok ? 'Self-Test PASS' : 'Self-Test FAIL';
+        notifyDev(report.ok ? '✅ Self-Test ผ่านครบทุกข้อ!' : '❌ Self-Test พบข้อผิดพลาด (ดู Console)');
       } catch (error) {
         button.dataset.selfTestError = String(error);
         button.innerText = 'Self-Test FAIL';
@@ -14963,20 +15224,18 @@ SEARCH:
     window.addEventListener('load', bindSelfTestButton);
   }
 })();
-</script>
 <!-- [/BLOCK:34_JS_DEV_CONSOLE_SAVE_TEST_INJECT] -->
 
 <!-- [BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
-<script>
 // =========================================================================
-// LEARNER PORTAL & SERVER LESSONS: Portal navigation, Server/Local cache & PDF compatibility
+// LEARNER PORTAL & SERVER LESSONS: Portal navigation, Firebase + Local cache & PDF compatibility
 // =========================================================================
 
 (function installLearnerPortalAndServerLessons() {
   'use strict';
 
   const SERVER_CACHE_KEY = 'AI_QUIZ_SERVER_LESSONS_CACHE_V1';
-  let activePortalMode = window.activePortalMode || 'browse';
+  let activePortalMode = window.activePortalMode || 'learner';
   window.activePortalMode = activePortalMode;
 
   function escapePortalHtml(str) {
@@ -15003,6 +15262,14 @@ SEARCH:
       }
     } catch (_) {}
     try { console.log('[LearnerPortal]', msg); } catch (_) {}
+  }
+
+  function getServerLessonsRef() {
+    try {
+      return (typeof appSignalRef !== 'undefined' && appSignalRef) ? appSignalRef.child('serverLessons') : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   function getPortalLessonModules() {
@@ -15057,7 +15324,11 @@ SEARCH:
   function writeServerLessonsCache(list) {
     const arr = Array.isArray(list) ? list : [];
     window.__srvServerLessonsMemoryCache = arr;
-    return srvSaveLocalFallback(SERVER_CACHE_KEY, arr);
+    const ok = srvSaveLocalFallback(SERVER_CACHE_KEY, arr);
+    if (window.__srvLastFallbackDropped > 0) {
+      notifyPortal(`⚠️ พื้นที่จัดเก็บเต็ม ระบบตัดแคชรายการที่ใหญ่ที่สุดออก ${window.__srvLastFallbackDropped} รายการ`);
+    }
+    return ok;
   }
 
   function getServerLessonsStore() {
@@ -15114,29 +15385,7 @@ SEARCH:
     try {
       if (typeof window.normalizeImportedPdfs === 'function') {
         const r = window.normalizeImportedPdfs(source);
-        if (Array.isArray(r)) {
-          return r.map((item, idx) => {
-            const p = item && typeof item === 'object' ? item : {};
-            const pages = Number(p.numPages !== undefined ? p.numPages : p.pageCount);
-            const normPages = Number.isFinite(pages) && pages > 0 ? Math.floor(pages) : 0;
-            const dUrl = typeof p.dataUrl === 'string' ? p.dataUrl : '';
-            const isTrim = Boolean(p.pdfDataTrimmed);
-            const isMiss = Boolean(p.pdfDataMissing || dUrl.trim() === '');
-            const out = {
-              id: String(p.id || 'pdf-' + (idx + 1)),
-              name: String(p.name || 'document-' + (idx + 1) + '.pdf'),
-              numPages: normPages,
-              pageCount: normPages,
-              dataUrl: dUrl,
-              pdfDataTrimmed: isTrim,
-              pdfDataMissing: isMiss
-            };
-            if (p.size !== undefined) out.size = p.size;
-            if (p.type) out.type = String(p.type);
-            if (p.lastModified !== undefined) out.lastModified = p.lastModified;
-            return out;
-          });
-        }
+        if (Array.isArray(r)) return r;
       }
       if (typeof window.normalizeUploadedPdfs === 'function') {
         const r = window.normalizeUploadedPdfs(source);
@@ -15147,6 +15396,10 @@ SEARCH:
   };
 
   window.srvApplyPdfFieldsToModule = function srvApplyPdfFieldsToModule(module, source) {
+    if (typeof window.applyPdfFieldsToLoadedModule === 'function') {
+      return window.applyPdfFieldsToLoadedModule(module, source);
+    }
+
     const target = module && typeof module === 'object' ? module : {};
     const input = source && typeof source === 'object' ? source : target;
 
@@ -15260,8 +15513,7 @@ SEARCH:
 
   function updateServerCountBadges(count) {
     const n = Math.max(0, Number(count) || 0);
-    const ids = ['learnerServerCountBadge', 'teacherServerLessonsCount', 'serverLessonsCountHeader'];
-    ids.forEach(id => {
+    ['learnerServerCountBadge', 'teacherServerLessonsCount', 'serverLessonsCountHeader'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = String(n);
     });
@@ -15270,16 +15522,19 @@ SEARCH:
   function renderLearnerDownloadedPackUI() {
     const grid = document.getElementById('learnerDownloadedPackGrid');
     const mods = getPortalLessonModules();
+    const completedCount = mods.filter(m => m && m.isCompleted).length;
+    const remainingCount = Math.max(0, mods.length - completedCount);
+
     const countEl = document.getElementById('learnerDownloadedCountBadge');
     const compEl = document.getElementById('learnerDownloadedCompletedBadge');
     const remEl = document.getElementById('learnerDownloadedRemainingBadge');
     if (countEl) countEl.textContent = String(mods.length);
-    if (compEl) compEl.textContent = '0';
-    if (remEl) remEl.textContent = String(mods.length);
+    if (compEl) compEl.textContent = String(completedCount);
+    if (remEl) remEl.textContent = String(remainingCount);
     if (!grid) return;
 
     if (mods.length === 0) {
-      grid.innerHTML = `<div class="text-xs text-[#6b7280] py-4">ยังไม่มีบทเรียนที่ดาวน์โหลดไว้ในเครื่อง</div>`;
+      grid.innerHTML = `<div class="col-span-full text-center text-xs text-[#6b7280] py-6">ยังไม่มีบทเรียนที่ดาวน์โหลดไว้ในเครื่อง เลือกโหลดจากรายการเซิร์ฟเวอร์ด้านบนได้เลย</div>`;
       return;
     }
 
@@ -15290,15 +15545,23 @@ SEARCH:
       const warnHtml = warns.length > 0
         ? `<div class="text-[11px] text-[#92400e] mt-1">${warns.map(w => escapePortalHtml(w)).join('<br>')}</div>`
         : '';
+      const statusHtml = applied.isCompleted
+        ? `<span class="text-[10px] font-black text-[#283618] bg-[#d9e5cf] border border-[#a3b18a] px-2 py-0.5 rounded-md">✓ ทำแล้ว (${applied.finalScore ?? 0}/${applied.finalTotal ?? 0})</span>`
+        : `<span class="text-[10px] font-bold text-[#b27929] bg-[#faedd8] border border-[#e4ceaa] px-2 py-0.5 rounded-md">⏳ รอทำ</span>`;
       return `
-        <div class="border rounded-lg p-3 bg-white flex flex-col justify-between gap-2" data-module-idx="${idx}">
-          <div>
+        <div class="border border-[#ded5c5] rounded-2xl p-3.5 bg-white flex flex-col justify-between gap-2.5 shadow-2xs" data-module-idx="${idx}">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-1 flex-wrap">
+              <span class="text-[10px] font-black text-[#6b5f51]">บทที่ ${idx + 1}</span>
+              ${statusHtml}
+            </div>
             <div class="font-bold text-sm text-[#111827]">${escapePortalHtml(applied.title || applied.name || ('บทเรียนที่ ' + (idx + 1)))}</div>
-            <div class="mt-1 flex flex-wrap gap-1">${badgeHtml}</div>
+            <div class="flex flex-wrap gap-1">${badgeHtml}</div>
             ${warnHtml}
           </div>
-          <div class="flex items-center gap-2 pt-1">
-            <button type="button" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#1a73e8] text-white" onclick="launchExamFromModule(${idx})">เริ่มทำแบบทดสอบ</button>
+          <div class="flex items-center gap-2 pt-2 border-t border-[#eee8dc]">
+            <button type="button" class="flex-1 px-3 py-1.5 text-xs font-black rounded-xl ${applied.isCompleted ? 'bg-[#d8e3d2] text-[#2c4731] border border-[#a3b18a]' : 'bg-[#606c38] text-[#fefae0]'}" onclick="launchExamFromModule(${idx})">${applied.isCompleted ? '✓ ทำซ้ำ' : '🚀 เริ่มทำ'}</button>
+            <button type="button" class="px-2 py-1.5 text-xs rounded-xl bg-[#faebe6] text-[#8c3a27] border border-[#e8c2ba]" onclick="deleteModuleIndex(${idx}, event)" title="ลบบทนี้">🗑️</button>
           </div>
         </div>
       `;
@@ -15318,7 +15581,7 @@ SEARCH:
     const learnerGrid = document.getElementById('learnerServerLessonsGrid');
     if (learnerGrid) {
       if (filtered.length === 0) {
-        learnerGrid.innerHTML = `<div class="text-xs text-[#6b7280] py-4">ไม่พบบทเรียนบนเซิร์ฟเวอร์</div>`;
+        learnerGrid.innerHTML = `<div class="col-span-full text-center text-xs text-[#6b7280] py-6">ไม่พบบทเรียนบนเซิร์ฟเวอร์</div>`;
       } else {
         learnerGrid.innerHTML = filtered.map((item, idx) => {
           const applied = window.srvApplyPdfFieldsToModule({ ...item }, item);
@@ -15329,14 +15592,14 @@ SEARCH:
             : '';
           const safeId = escapePortalHtml(item.id || idx);
           return `
-            <div class="border rounded-lg p-3 bg-white flex flex-col justify-between gap-2" data-server-lesson-id="${safeId}">
-              <div>
+            <div class="border border-[#ded5c5] rounded-2xl p-3.5 bg-[#fcfbf9] flex flex-col justify-between gap-2.5 shadow-2xs" data-server-lesson-id="${safeId}">
+              <div class="space-y-1">
                 <div class="font-bold text-sm text-[#111827]">${escapePortalHtml(applied.title || applied.name || ('บทเรียน #' + (idx + 1)))}</div>
                 <div class="mt-1 flex flex-wrap gap-1">${badgeHtml}</div>
                 ${warnHtml}
               </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button type="button" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#0f766e] text-white" onclick="downloadServerLessonToLearner('${safeId}')">ดาวน์โหลด</button>
+              <div class="flex items-center gap-2 pt-2 border-t border-[#eee8dc]">
+                <button type="button" class="flex-1 px-3 py-1.5 text-xs font-black rounded-xl bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0]" onclick="downloadServerLessonToLearner('${safeId}')">📥 โหลดลงเครื่องเพื่อทำ</button>
               </div>
             </div>
           `;
@@ -15347,19 +15610,19 @@ SEARCH:
     const teacherList = document.getElementById('teacherServerLessonsList');
     if (teacherList) {
       if (store.length === 0) {
-        teacherList.innerHTML = `<div class="text-xs text-[#6b7280] py-3">ยังไม่มีบทเรียนบนเซิร์ฟเวอร์</div>`;
+        teacherList.innerHTML = `<div class="text-xs text-[#6b7280] py-3 text-center">ยังไม่มีบทเรียนบนเซิร์ฟเวอร์</div>`;
       } else {
         teacherList.innerHTML = store.map((item, idx) => {
           const applied = window.srvApplyPdfFieldsToModule({ ...item }, item);
           const badgeHtml = srvBuildPdfBadgeHtml(applied);
           const safeId = escapePortalHtml(item.id || idx);
           return `
-            <div class="border rounded p-2.5 flex items-center justify-between gap-2 bg-white">
+            <div class="border border-[#ded5c5] rounded-xl p-2.5 flex items-center justify-between gap-2 bg-white">
               <div>
                 <div class="font-semibold text-xs text-[#111827]">${escapePortalHtml(applied.title || applied.name || ('บทเรียน #' + (idx + 1)))}</div>
-                <div class="mt-1">${badgeHtml}</div>
+                <div class="mt-1 flex flex-wrap gap-1">${badgeHtml}</div>
               </div>
-              <button type="button" class="px-2 py-1 text-xs font-semibold rounded bg-[#dc2626] text-white" onclick="deleteServerLessonById('${safeId}')">ลบ</button>
+              <button type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#faebe6] text-[#8c3a27] border border-[#e8c2ba]" onclick="deleteServerLessonById('${safeId}')">🗑️ ลบ</button>
             </div>
           `;
         }).join('');
@@ -15369,8 +15632,45 @@ SEARCH:
     renderLearnerDownloadedPackUI();
   }
 
+  function withTimeout(promise, ms = 1800) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+    ]);
+  }
+
+  async function syncServerStoreToFirebase(list) {
+    const ref = getServerLessonsRef();
+    if (!ref) return false;
+    try {
+      const mapObj = {};
+      (Array.isArray(list) ? list : []).forEach((item, idx) => {
+        const safeKey = String((item && item.id) || `srv_${idx}`).replace(/[.#$\[\]/]/g, '_');
+        mapObj[safeKey] = item;
+      });
+      await withTimeout(ref.set(mapObj), 2000);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   async function refreshServerLessonsList(forceRender = true) {
-    const store = getServerLessonsStore();
+    let store = getServerLessonsStore();
+    const ref = getServerLessonsRef();
+    if (ref) {
+      try {
+        const snap = await withTimeout(ref.once('value'), 1800);
+        const val = snap && typeof snap.val === 'function' ? snap.val() : null;
+        if (val && typeof val === 'object') {
+          const remoteList = Object.values(val).filter(Boolean).map(item =>
+            window.srvApplyPdfFieldsToModule({ ...item }, item)
+          );
+          store = remoteList;
+          writeServerLessonsCache(remoteList);
+        }
+      } catch (_) {}
+    }
     updateServerCountBadges(store.length);
     if (forceRender) renderLearnerServerLessonsUI();
     return store;
@@ -15396,6 +15696,7 @@ SEARCH:
       if (typeof window.persistToLocalStorage === 'function') {
         await Promise.resolve(window.persistToLocalStorage());
       }
+      if (typeof window.renderModulePackUI === 'function') window.renderModulePackUI();
     } catch (_) {}
     renderLearnerServerLessonsUI();
     notifyPortal('ดาวน์โหลดบทเรียนลงเครื่องเรียบร้อยแล้ว');
@@ -15406,6 +15707,7 @@ SEARCH:
     const store = getServerLessonsStore();
     const nextStore = store.filter(item => String(item && item.id) !== String(lessonId));
     writeServerLessonsCache(nextStore);
+    syncServerStoreToFirebase(nextStore);
     renderLearnerServerLessonsUI();
     notifyPortal('ลบบทเรียนออกจากรายการเรียบร้อยแล้ว');
     return true;
@@ -15430,6 +15732,7 @@ SEARCH:
       return payload;
     });
     writeServerLessonsCache(store);
+    syncServerStoreToFirebase(store);
     renderLearnerServerLessonsUI();
     notifyPortal('อัปโหลดบทเรียน (' + preparedList.length + ' รายการ) สำเร็จ');
     return preparedList;
@@ -15460,7 +15763,9 @@ SEARCH:
         });
       }
     }
+    if (input) input.value = '';
     writeServerLessonsCache(store);
+    syncServerStoreToFirebase(store);
     renderLearnerServerLessonsUI();
     notifyPortal('อัปโหลดไฟล์ Excel (' + uploadedItems.length + ' บทเรียน) สำเร็จ');
     return uploadedItems;
@@ -15468,6 +15773,16 @@ SEARCH:
 
   function openLearnerPortalPage() {
     setActivePortalMode('learner');
+    [
+      'setupDashboardPage',
+      'resultSection',
+      'examPortalPage',
+      'examPaperPortalPage',
+      'readingExercisePortalPage',
+      'copyExamPortalPage',
+      'clozePracticePage'
+    ].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+
     const portal = document.getElementById('learnerPortalPage');
     if (portal) {
       portal.classList.remove('hidden');
@@ -15484,7 +15799,9 @@ SEARCH:
 
   function openLearnerPortalInNewTab() {
     try {
-      window.open(window.location.href, '_blank', 'noopener,noreferrer');
+      const targetUrl = new URL(window.location.href);
+      targetUrl.searchParams.set('portal', 'learner');
+      window.open(targetUrl.toString(), '_blank', 'noopener,noreferrer');
     } catch (_) {
       openLearnerPortalPage();
     }
@@ -15494,12 +15811,19 @@ SEARCH:
     setActivePortalMode('browse');
     const portal = document.getElementById('learnerPortalPage');
     if (portal) portal.classList.add('hidden');
+    const setup = document.getElementById('setupDashboardPage');
+    if (setup) setup.classList.remove('hidden');
+    try { if (typeof window.renderModulePackUI === 'function') window.renderModulePackUI(); } catch (_) {}
   }
 
   function openStudioInNewTab() {
     try {
-      window.open(window.location.href, '_blank', 'noopener,noreferrer');
-    } catch (_) {}
+      const targetUrl = new URL(window.location.href);
+      targetUrl.searchParams.set('portal', 'setup');
+      window.open(targetUrl.toString(), '_blank', 'noopener,noreferrer');
+    } catch (_) {
+      closeLearnerPortalToSetup();
+    }
   }
 
   function openServerLessonsManagerModal() {
@@ -15517,7 +15841,12 @@ SEARCH:
   }
 
   async function copyLearnerPortalLink() {
-    const url = window.location.href;
+    let url = window.location.href;
+    try {
+      const targetUrl = new URL(window.location.href);
+      targetUrl.searchParams.set('portal', 'learner');
+      url = targetUrl.toString();
+    } catch (_) {}
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         await navigator.clipboard.writeText(url);
@@ -15586,20 +15915,85 @@ SEARCH:
       wrappedClone.__serverPdfCompatibilityWrapped = true;
       window.cloneLessonModule = wrappedClone;
     }
+
+    const originalLaunch = window.launchExamFromModule;
+    if (typeof originalLaunch === 'function' && !originalLaunch.__portalSwitchWrapped) {
+      const wrappedLaunch = function(...args) {
+        document.getElementById('learnerPortalPage')?.classList.add('hidden');
+        return originalLaunch.apply(this, args);
+      };
+      wrappedLaunch.__portalSwitchWrapped = true;
+      window.launchExamFromModule = wrappedLaunch;
+    }
+
+    const originalReturnResults = window.returnToDashboardFromResults;
+    if (typeof originalReturnResults === 'function' && !originalReturnResults.__portalSwitchWrapped) {
+      const wrappedReturn = function(...args) {
+        const res = originalReturnResults.apply(this, args);
+        if (window.activePortalMode === 'learner') {
+          openLearnerPortalPage();
+        }
+        return res;
+      };
+      wrappedReturn.__portalSwitchWrapped = true;
+      window.returnToDashboardFromResults = wrappedReturn;
+    }
+
+    ['promptExitExamPortal', 'promptExitExamPaperPortal', 'promptExitReadingExercisePortal'].forEach(fnName => {
+      const origFn = window[fnName];
+      if (typeof origFn === 'function' && !origFn.__portalSwitchWrapped) {
+        const wrappedExit = function(...args) {
+          const res = origFn.apply(this, args);
+          const setupEl = document.getElementById('setupDashboardPage');
+          if (window.activePortalMode === 'learner' && setupEl && !setupEl.classList.contains('hidden')) {
+            openLearnerPortalPage();
+          }
+          return res;
+        };
+        wrappedExit.__portalSwitchWrapped = true;
+        window[fnName] = wrappedExit;
+      }
+    });
+
+    const originalPackRender = window.renderModulePackUI;
+    if (typeof originalPackRender === 'function' && !originalPackRender.__portalSyncWrapped) {
+      const wrappedPackRender = function(...args) {
+        const res = originalPackRender.apply(this, args);
+        renderLearnerDownloadedPackUI();
+        return res;
+      };
+      wrappedPackRender.__portalSyncWrapped = true;
+      window.renderModulePackUI = wrappedPackRender;
+    }
+  }
+
+  function bootLearnerPortal() {
+    installWrappers();
+    let requestedPortal = null;
+    try {
+      requestedPortal = new URLSearchParams(window.location.search).get('portal');
+    } catch (_) {}
+
+    if (requestedPortal === 'setup') {
+      closeLearnerPortalToSetup();
+    } else {
+      const setupEl = document.getElementById('setupDashboardPage');
+      const learnerEl = document.getElementById('learnerPortalPage');
+      if (requestedPortal === 'learner' || (learnerEl && !learnerEl.classList.contains('hidden') && setupEl && setupEl.classList.contains('hidden'))) {
+        setActivePortalMode('learner');
+      }
+      refreshServerLessonsList(true);
+    }
   }
 
   installWrappers();
-  refreshServerLessonsList(false);
-  document.addEventListener('DOMContentLoaded', () => {
-    installWrappers();
-    refreshServerLessonsList(false);
-  });
-  window.addEventListener('load', () => {
-    installWrappers();
-    refreshServerLessonsList(false);
-  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootLearnerPortal);
+  } else {
+    bootLearnerPortal();
+  }
+  window.addEventListener('load', installWrappers);
 })();
-</script>
 <!-- [/BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
 
 <!-- [BLOCK:37_JS_STD_BOOK_MODE] -->
