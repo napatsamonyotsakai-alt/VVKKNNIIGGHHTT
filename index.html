@@ -1,51 +1,8 @@
 <!-- [TOC]
-[TOC - สารบัญโครงสร้างไฟล์อย่างละเอียด]
-=== [HTML UI LAYOUT & PORTALS] ===
-- 01_HEAD_META_LIBS                    : Meta, TailwindCSS, html2canvas, ExcelJS, KaTeX, Firebase SDK
-- 02_CUSTOM_STYLES                     : CSS Animation (flash-correct/wrong, floating emoji, seg-box, 3-col table, landscape)
-- 03_EMOJI_FLOATING_UI                 : แถบอิโมจิ และแถบส่งเสียงอ่าน TTS (1.5x)
-- 04_DASHBOARD_HEADER_AND_PACK         : แถบหัวเว็บ, ปุ่ม Live Monitor/Import/Export และคลังแท็บบทเรียน + ปุ่มสลับ 4 โหมด
-- 05_STANDARD_MODE_SETTINGS            : [โหมด 1] ตั้งค่าหัวข้อ, จำนวนข้อรอบ 1-2, นโยบายรูปภาพ, เวลาอ่าน + สวิตช์ อัปรูป/ไม่อัปรูปให้เปิดหนังสือแทน (ชื่อหนังสือ/ขอบเขตหน้า)
-- 06_STANDARD_STEPS_1_TO_5             : [โหมด 1] ขั้นตอน 1-5 (ล้างฟอร์ม, เรื่องอ่านเล่น 2 เรื่อง, Prompt+JSON รอบ 1 & รอบ 2)
-- 07_STANDARD_STEPS_6_TO_10            : [โหมด 1] ขั้นตอน 6-10 (Cloze สูตร, อัปโหลดรูป, Inspector, เจนแท็บบทเรียน)
-- 08_EXAM_PAPER_MODE_PIPELINE          : [โหมด 2: เจนจากข้อสอบ] ตั้งค่า 2 มิติ + ตัวอย่างตัวเลขง่ายๆ + โจทย์เสมือนในรูป + ครอปรูป + Inspector
-- 08B_READING_EXERCISE_MODE_PIPELINE   : [โหมด 3: เจนจากแบบฝึกหัด] ตั้งค่า, Prompt 1 (บทความ), Prompt 2 (ประกบ), Prompt 3 (ถอดโจทย์จริง)
-- 08C_COPY_EXAM_MODE_PIPELINE          : [โหมด 4: คัดลอกโจทย์] ตั้งค่า, อัปโหลดรูปเรียงหน้า (ไม่บังคับ), Prompt/รหัสต่อคิวอัตโนมัติ (รองรับรูปเกินรอบเดียว), วาง JSON, Inspector
-- 09_MODAL_STORY_READER                : หน้าต่างอ่านบทสนทนาอ่านเล่น
-- 10_PAGE_EXAM_PORTAL                  : [โหมด 1] ห้องสอบเสมือนจริง (จับเวลา, ประท้วง, ไม่เข้าใจ, วนข้อผิด)
-- 11_PAGE_EXAM_PAPER_PORTAL            : [โหมด 2] ห้องเรียนจากข้อสอบ (รอบแรก 6 ช้อยส์ -> ขั้นตอน+หลักการ+ตัวอย่าง -> สูตร -> โจทย์เสมือน -> รอบสุดท้าย)
-- 11B_PAGE_READING_EXERCISE_PORTAL     : [โหมด 3] ห้องเรียนวิชาอ่าน (บทความสลับสีประโยคย่อย + แบบฝึกประกบ + แบบฝึกจริง)
-- 11C_PAGE_LEARNER_PORTAL              : หน้าแรกสำหรับผู้เรียน (โหลดบทเรียน Excel จากเซิร์ฟเวอร์ลงมาทำ / ดูบทเรียนในเครื่อง)
-- 11D_PAGE_COPY_EXAM_PORTAL            : [โหมด 4] ห้องทำข้อสอบคัดลอกโจทย์ (แสดงหน้า/รูปที่มาโจทย์ + เฉลยในระบบ + ลิงก์เปิดรูปเฉลยหลังตอบ)
-- 12_FLOATING_PRACTICE_BAR_AND_POPUP   : แถบปุ่มลอย "โจทย์" และสลับโหมด "แนวนอน"
-- 13_PAGE_CLOZE_PRACTICE               : [โหมด 1] หน้าท่องจำสูตร Cloze Mastery Cards
-- 14_SECTION_RESULT_SUMMARY            : หน้าสรุปผลคะแนน, สถิติเวลา/ทิ้งจอ, ดาวน์โหลดข้อที่ต้องทวน, แคปภาพ PNG
-- 15_MODAL_DOCUMENT_READER             : หน้าต่างอ่านเอกสาร (จำกัดเวลารอบแรก / ไม่จำกัดเวลาก่อนปลายภาค) + แผงโหมดหนังสือ (ชื่อหนังสือ/ขอบเขตหน้าตัวใหญ่)
-- 16_MODAL_QUICK_CONTENT_VIEWER        : ป๊อปอัปเปิดดูรูปเนื้อหาด่วนระหว่างทำข้อสอบ + แผงโหมดหนังสือ
-- 17_MODAL_QUESTION_INSPECTOR          : หน้าต่างตรวจสอบข้อสอบทุกรายการ (รองรับทั้งโหมด 1, 2, 3, 4)
-- 18_MODAL_LIVE_MONITOR                : หน้าต่าง Live Monitor แสดงผลเรียลไทม์ + รายงานค้างโหลด + Dev Console Bar (Save/Test/Inject)
-- 18B_MODAL_SERVER_LESSONS             : หน้าต่างจัดการคลังบทเรียน Excel บนเซิร์ฟเวอร์ (สำหรับครูผู้สร้าง)
-
-=== [JAVASCRIPT ENGINES & STATE LOGIC] ===
-- 19_JS_FIREBASE_STATE_AND_TEMPLATES   : Firebase Config, ตัวแปร Global State, DEFAULT_PROMPT_TEMPLATES (โหมด 1)
-- 20_JS_STORAGE_AND_FILE_UTILS         : sanitizeFileName, downloadBlobSafely, Excel chunking, LocalStorage Form/Modules Save&Restore
-- 21_JS_MATH_KATEX_AND_JSON_PARSER     : safeCropCoordinates, renderMathHtml, replaceBalancedScripts, KaTeX, bulletproofJsonParse
-- 22_JS_REALTIME_SYNC_AND_EMOJI        : syncLearnerStatusToFirebase, Floating Emoji, TTS 1.5x Broadcast
-- 23_JS_SESSION_SNAPSHOT_AND_INIT      : Active Session Checkpoint (กู้คืนเมื่อรีเฟรช), DOMContentLoaded Init
-- 24_JS_MODULE_PACK_AND_DASHBOARD      : renderModulePackUI, loadModuleIntoDashboard, generateAndSaveAsNewModuleTab
-- 25_JS_PROMPT_BUILDER_AND_FORM_ACTIONS: buildAllPrompts, paste/save JSON โหมด 1, อัปโหลดรูปภาพ
-- 26_JS_INSPECTOR_AND_FORMATTERS       : Inspector ทุกระบบ, formatExplanationHtml (3 คอลัมน์), formatReadingLinesHtml
-- 27_JS_EXAM_ENGINE_AND_READERS        : [โหมด 1] launchExamFromModule, renderCurrentQuestion, handleChoiceSelect, nextQuestion
-- 28_JS_CLOZE_RESULTS_AND_CIRCUIT      : Cloze Engine, showFinalExamResults, SVG วงจรไฟฟ้า
-- 29_JS_LIVE_MONITOR_AND_REPORTS       : attachLiveMonitorListener, createCompletedReportCard, createLearnerMonitorCard
-- 30_JS_EXCEL_IMPORT_EXPORT_AND_MERGE  : Import/Export Excel เดี่ยว/Pack, ส่งออก "ข้อที่ต้องทวน.xlsx", รวมบท
-- 31_JS_EXAM_PAPER_FORM_AND_CROPPER    : [โหมด 2] EP_PROMPT_TEMPLATES, Cropper Canvas, Excel Form IO
-- 32_JS_EXAM_PAPER_RUNTIME_AND_FLOATING_BAR : [โหมด 2] Flow 4 ขั้น (stage1 -> steps -> formulas -> similar -> final), Floating Practice Bar & Landscape
-- 33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME : [โหมด 3] RE_PROMPT_TEMPLATES, Form & Runtime วิชาอ่าน
-- 34_JS_DEV_CONSOLE_SAVE_TEST_INJECT   : ระบบ Console Bar (Save/Load Snapshot, Stage Injection ข้ามด่าน, ปุ่ม Self-Test ปุ่มเดียวในตัว) + โมดูลจำลองโหมด PDF (PDF จิ๋วสร้างในโค้ด) และชุดทดสอบ pdfMode/uploadedPdfs (LocalStorage, ตัดไฟล์ใหญ่, ชีต Excel แบ่งก้อน, นำเข้าไฟล์เก่า, Excel buffer round-trip แบบอะซิงก์)
-- 35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS : ระบบหน้าผู้เรียน, อัปโหลด/โหลด Excel จากเซิร์ฟเวอร์ (Firebase + Local Fallback), Hook สลับหน้าพอร์ทัล, รองรับ pdfMode/uploadedPdfs ในแพ็ค/ไฟล์เดี่ยว (srv helpers, ป้ายโหมด PDF, เตือนขนาด/ไฟล์ PDF หาย, แคชเครื่องตัดรายการใหญ่เมื่อเต็มโควต้า)
-- 37_JS_STD_BOOK_MODE                  : [โหมด 1] โหมด "ไม่อัปรูป ให้เปิดหนังสือแทน": wrap buildAllPrompts (ข้อความขอบเขต/เลขหน้า), ดึง scope_start/scope_end จาก JSON, ตัวอ่าน/ดูรูปด่วนแบบหนังสือ, แถบขอบเขตบนทุกข้อรอบ 1, บันทึก/กู้คืน, ติดฟิลด์หนังสือให้โมดูล
-- 36_JS_COPY_EXAM_STUDIO_AND_RUNTIME   : [โหมด 4] CE_PROMPT_TEMPLATES, Batch/Continuation Prompt อัตโนมัติ, Runtime + ลิงก์เฉลยหลังตอบ, Excel/Monitor/Inspector Hooks + ปิดแท็ก HTML
+- 20_JS_STORAGE_AND_FILE_UTILS         : sanitizeFileName, downloadBlobSafely, Excel chunking, LocalStorage Form/Modules Save&Restore + รองรับ pdfMode/uploadedPdfs (normalizeImportedPdfs, clonePdfsForStorage ตัด dataUrl ~1.5MB บนสำเนาพร้อม pdfDataTrimmed/pdfDataMissing)
+- 30_JS_EXCEL_IMPORT_EXPORT_AND_MERGE  : Import/Export Excel เดี่ยว/Pack (parseModulesFromExcelArrayBuffer), ส่งออก/นำเข้า "ข้อที่ต้องทวน.xlsx" (buildWrongQuestionsWorkbook), รวมบท + รองรับ pdfMode/uploadedPdfs, page offset ตอน Merge (shiftPdfPageRefs, computePdfPageOffsets)
+- 34_JS_DEV_CONSOLE_SAVE_TEST_INJECT   : ระบบ Console Bar (Save/Load Snapshot, Stage Injection ข้ามด่าน, ปุ่ม Self-Test ปุ่มเดียวในตัว) + ชุดทดสอบ pdfMode/uploadedPdfs รวมกับ Self-Test เดิมใน Promise เดียว (LocalStorage round-trip, ตัด dataUrl ~1.5MB บนสำเนา, page offset ตอน Merge, ไฟล์เก่า/โหมดอื่น, Excel pack/single round-trip, Wrong Questions) พร้อมสำรอง/คืนค่าสถานะด้วย try/finally
+- 35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS : ระบบหน้าผู้เรียน, อัปโหลด/โหลด Excel จากเซิร์ฟเวอร์ (Firebase + Local Fallback), Hook สลับหน้าพอร์ทัล, รองรับ pdfMode/uploadedPdfs ในแพ็ค/ไฟล์เดี่ยว (srv helpers, ป้ายโหมด PDF, เตือนตัดข้อมูล/ไฟล์ PDF หาย, แคชเครื่องตัดรายการใหญ่ทีละรายการเมื่อเต็มโควต้า)
 [/TOC] -->
 
 
@@ -14239,17 +14196,289 @@ SEARCH:
 <!-- [/BLOCK:33_JS_READING_EXERCISE_STUDIO_AND_RUNTIME] -->
 
 <!-- [BLOCK:34_JS_DEV_CONSOLE_SAVE_TEST_INJECT] -->
+<script>
 // =========================================================================
 // DEV CONSOLE BAR: Save / Load Snapshot, Stage Injection & Single-Button Self-Test
 // =========================================================================
-// คงฟังก์ชันเดิมทั้งหมดของบล็อก 34 ไว้
-// ส่วนต่อไปนี้เป็น patch สำหรับ Self-Test เท่านั้น
 
-(function installPdfSelfTestPatch() {
-  "use strict";
+(function installDevConsoleAndSelfTest() {
+  'use strict';
 
-  if (window.__PDF_SELF_TEST_PATCH_INSTALLED__) return;
-  window.__PDF_SELF_TEST_PATCH_INSTALLED__ = true;
+  const KEY_MASTER = 'AI_QUIZ_MASTER_MODULES';
+  const KEY_LOCAL_STATE = 'AI_QUIZ_LOCAL_STATE';
+  const KEY_FORM_STATE = 'AI_QUIZ_LOCAL_FORM_STATE';
+  const KEY_LEARNER_ID = 'AI_QUIZ_LEARNER_ID';
+  const KEY_LEARNER_NAME = 'AI_QUIZ_LEARNER_NAME';
+  const KEY_SESSION_SNAPSHOT = 'AI_QUIZ_ACTIVE_SESSION_SNAPSHOT';
+  const KEY_SNAPSHOT_BAR = 'AI_QUIZ_DEV_CONSOLE_SNAPSHOT_V1';
+  const TRACKED_STORAGE_KEYS = [
+    KEY_MASTER,
+    KEY_LOCAL_STATE,
+    KEY_FORM_STATE,
+    KEY_LEARNER_ID,
+    KEY_LEARNER_NAME,
+    KEY_SESSION_SNAPSHOT
+  ];
+  const SKIPPED = 'skipped';
+
+  function getModulesRef() {
+    try { if (typeof lessonModules !== 'undefined') return lessonModules; } catch (_) {}
+    return window.lessonModules;
+  }
+  function setModulesRef(v) {
+    try { if (typeof lessonModules !== 'undefined') lessonModules = v; } catch (_) {}
+    window.lessonModules = v;
+  }
+  function getActiveIdxRef() {
+    try { if (typeof activeModuleIndex !== 'undefined') return activeModuleIndex; } catch (_) {}
+    return window.activeModuleIndex;
+  }
+  function setActiveIdxRef(v) {
+    try { if (typeof activeModuleIndex !== 'undefined') activeModuleIndex = v; } catch (_) {}
+    window.activeModuleIndex = v;
+  }
+  function getActiveExamRef() {
+    try { if (typeof activeExamModule !== 'undefined') return activeExamModule; } catch (_) {}
+    return window.activeExamModule;
+  }
+  function setActiveExamRef(v) {
+    try { if (typeof activeExamModule !== 'undefined') activeExamModule = v; } catch (_) {}
+    window.activeExamModule = v;
+  }
+  function getRoundModeRef() {
+    try { if (typeof currentRoundMode !== 'undefined') return currentRoundMode; } catch (_) {}
+    return window.currentRoundMode;
+  }
+  function setRoundModeRef(v) {
+    try { if (typeof currentRoundMode !== 'undefined') currentRoundMode = v; } catch (_) {}
+    window.currentRoundMode = v;
+  }
+  function getLearnerModesRef() {
+    try { if (typeof learnerModesState !== 'undefined') return learnerModesState; } catch (_) {}
+    return window.learnerModesState;
+  }
+  function setLearnerModesRef(v) {
+    try { if (typeof learnerModesState !== 'undefined') learnerModesState = v; } catch (_) {}
+    window.learnerModesState = v;
+  }
+  function getPersistFn() {
+    if (typeof window.persistToLocalStorage === 'function') return window.persistToLocalStorage;
+    try { if (typeof persistToLocalStorage === 'function') return persistToLocalStorage; } catch (_) {}
+    return null;
+  }
+  function getRestoreFn() {
+    if (typeof window.restoreFromLocalStorage === 'function') return window.restoreFromLocalStorage;
+    try { if (typeof restoreFromLocalStorage === 'function') return restoreFromLocalStorage; } catch (_) {}
+    return null;
+  }
+  function getSaveSheetFn() {
+    if (typeof window.saveJsonStringToSheet === 'function') return window.saveJsonStringToSheet;
+    try { if (typeof saveJsonStringToSheet === 'function') return saveJsonStringToSheet; } catch (_) {}
+    return null;
+  }
+
+  function notifyDev(msg) {
+    try {
+      if (typeof window.showToast === 'function') {
+        window.showToast(msg);
+        return;
+      }
+    } catch (_) {}
+    try { console.log('[DevConsole]', msg); } catch (_) {}
+  }
+
+  function refreshDevPackUi() {
+    try { if (typeof window.renderModulePackUI === 'function') window.renderModulePackUI(); } catch (_) {}
+  }
+
+  function toggleDevConsoleBar(forceOpen) {
+    const bar = document.getElementById('devConsoleBar');
+    const label = document.getElementById('toggleDevConsoleLabel');
+    if (!bar) return false;
+    const shouldShow = typeof forceOpen === 'boolean'
+      ? forceOpen
+      : (bar.classList.contains('hidden') || window.getComputedStyle(bar).display === 'none');
+    if (shouldShow) {
+      bar.classList.remove('hidden');
+      bar.style.display = '';
+      if (label) label.textContent = 'ซ่อน Dev Console';
+    } else {
+      bar.classList.add('hidden');
+      if (label) label.textContent = 'Dev Console';
+    }
+    return shouldShow;
+  }
+
+  function devConsoleSaveSnapshot() {
+    try {
+      const mods = getModulesRef();
+      const snapshot = {
+        savedAt: new Date().toISOString(),
+        activeModuleIndex: getActiveIdxRef(),
+        currentRoundMode: getRoundModeRef(),
+        learnerModesState: getLearnerModesRef(),
+        pdfMode: Boolean(window.pdfMode),
+        lessonModules: Array.isArray(mods)
+          ? mods.map(m => (typeof window.cloneLessonModule === 'function' ? window.cloneLessonModule(m) : { ...m }))
+          : [],
+        storage: {}
+      };
+      TRACKED_STORAGE_KEYS.forEach(k => {
+        try { snapshot.storage[k] = localStorage.getItem(k); } catch (_) { snapshot.storage[k] = null; }
+      });
+      localStorage.setItem(KEY_SNAPSHOT_BAR, JSON.stringify(snapshot));
+      notifyDev('บันทึก Dev Snapshot สำเร็จ');
+      return true;
+    } catch (err) {
+      notifyDev('บันทึก Dev Snapshot ไม่สำเร็จ: ' + ((err && err.message) || err));
+      return false;
+    }
+  }
+
+  function devConsoleLoadSnapshot() {
+    try {
+      const raw = localStorage.getItem(KEY_SNAPSHOT_BAR);
+      if (!raw) {
+        notifyDev('ไม่พบ Dev Snapshot ที่บันทึกไว้');
+        return false;
+      }
+      const snap = JSON.parse(raw);
+      if (snap.storage && typeof snap.storage === 'object') {
+        Object.keys(snap.storage).forEach(k => {
+          try {
+            const v = snap.storage[k];
+            if (v === null || v === undefined) localStorage.removeItem(k);
+            else localStorage.setItem(k, v);
+          } catch (_) {}
+        });
+      }
+      if (Array.isArray(snap.lessonModules)) {
+        const restoredMods = snap.lessonModules.map(m =>
+          typeof window.cloneLessonModule === 'function' ? window.cloneLessonModule(m) : { ...m }
+        );
+        setModulesRef(restoredMods);
+      }
+      if (snap.activeModuleIndex !== undefined) setActiveIdxRef(snap.activeModuleIndex);
+      if (snap.currentRoundMode !== undefined) setRoundModeRef(snap.currentRoundMode);
+      if (snap.learnerModesState !== undefined) setLearnerModesRef(snap.learnerModesState);
+      if (snap.pdfMode !== undefined) window.pdfMode = Boolean(snap.pdfMode);
+      refreshDevPackUi();
+      notifyDev('โหลด Dev Snapshot สำเร็จ');
+      return true;
+    } catch (err) {
+      notifyDev('โหลด Dev Snapshot ไม่สำเร็จ: ' + ((err && err.message) || err));
+      return false;
+    }
+  }
+
+  function buildStageSampleModule(stageKey) {
+    return {
+      id: 'dev-stage-' + stageKey,
+      title: 'Dev Stage: ' + stageKey,
+      pdfMode: false,
+      uploadedPdfs: [],
+      uploadedImages: [],
+      quizSets: {
+        round1: [
+          {
+            id: 101,
+            q: 'คำถามตัวอย่างรอบที่ 1 (' + stageKey + ')',
+            correct: 'ตัวเลือก ก',
+            wrong: ['ตัวเลือก ข', 'ตัวเลือก ค', 'ตัวเลือก ง'],
+            exp: 'คำอธิบายประกอบสำหรับทดสอบด่าน ' + stageKey,
+            pdf_page: 1
+          }
+        ],
+        round2: [
+          {
+            id: 201,
+            q: 'คำถามตัวอย่างรอบที่ 2 (' + stageKey + ')',
+            correct: 'คำตอบที่ถูกต้อง',
+            wrong: ['ตัวเลือก 1', 'ตัวเลือก 2', 'ตัวเลือก 3'],
+            exp: 'คำอธิบายรอบที่ 2'
+          }
+        ],
+        cloze: []
+      },
+      stories: ['เรื่องสั้นตัวอย่างสำหรับทดสอบระบบ']
+    };
+  }
+
+  function runDevStageInjection(explicitStage) {
+    const selectEl = document.getElementById('devInjectStageSelect');
+    const stage = String(explicitStage || (selectEl && selectEl.value) || 'dashboard').trim();
+    const mods = Array.isArray(getModulesRef()) ? getModulesRef() : [];
+    if (mods.length === 0) {
+      setModulesRef([buildStageSampleModule(stage)]);
+      setActiveIdxRef(0);
+    }
+
+    switch (stage) {
+      case 'mode1':
+      case 'round1':
+        setRoundModeRef(1);
+        try { if (typeof window.launchExamFromModule === 'function') window.launchExamFromModule(getActiveIdxRef() || 0); } catch (_) {}
+        break;
+      case 'mode2':
+      case 'round2':
+        setRoundModeRef(2);
+        try { if (typeof window.launchExamFromModule === 'function') window.launchExamFromModule(getActiveIdxRef() || 0); } catch (_) {}
+        break;
+      case 'mode3':
+      case 'cloze':
+        setRoundModeRef(3);
+        try { if (typeof window.launchExamFromModule === 'function') window.launchExamFromModule(getActiveIdxRef() || 0); } catch (_) {}
+        break;
+      case 'monitor': {
+        const modal = document.getElementById('monitorModal');
+        if (modal) modal.classList.remove('hidden');
+        toggleDevConsoleBar(true);
+        break;
+      }
+      case 'inspector':
+        try { if (typeof window.openInspectorForSet === 'function') window.openInspectorForSet('round1'); } catch (_) {}
+        break;
+      case 'emoji+tts':
+      case 'emoji_tts':
+        try {
+          if (typeof window.triggerFloatingEmojiBubble === 'function') {
+            window.triggerFloatingEmojiBubble('🎉', 'DevConsole', 'ทดสอบ Emoji + TTS');
+          }
+          if (typeof window.speakTextAtRate15 === 'function') {
+            window.speakTextAtRate15('ทดสอบเสียงอ่านอัตโนมัติ', 'DevConsole', 1.2);
+          }
+        } catch (_) {}
+        break;
+      case 'fill_all_forms': {
+        try {
+          const sampleMod = buildStageSampleModule('fill_all_forms');
+          if (typeof window.epFormData === 'object' && window.epFormData) {
+            window.epFormData.topic = sampleMod.title;
+          }
+          if (typeof window.reFormData === 'object' && window.reFormData) {
+            window.reFormData.topic = sampleMod.title;
+          }
+          if (typeof window.ceFormData === 'object' && window.ceFormData) {
+            window.ceFormData.topic = sampleMod.title;
+          }
+        } catch (_) {}
+        break;
+      }
+      case 'dashboard':
+      default:
+        try { if (typeof window.loadModuleIntoDashboard === 'function') window.loadModuleIntoDashboard(getActiveIdxRef() || 0); } catch (_) {}
+        break;
+    }
+
+    refreshDevPackUi();
+    notifyDev('ฉีดสถานะด่าน: ' + stage);
+    return stage;
+  }
+
+  window.toggleDevConsoleBar = toggleDevConsoleBar;
+  window.devConsoleSaveSnapshot = devConsoleSaveSnapshot;
+  window.devConsoleLoadSnapshot = devConsoleLoadSnapshot;
+  window.runDevStageInjection = runDevStageInjection;
 
   function createMockPdfDataUrl(numPages = 2) {
     const pagesCount = Math.max(2, Math.floor(Number(numPages) || 2));
@@ -14265,328 +14494,580 @@ SEARCH:
       );
     }
     const totalObjs = 3 + pagesCount;
-
     const pdf =
-      "%PDF-1.4\n" +
-      "1 0 obj\n" +
-      "<< /Type /Catalog /Pages 2 0 R >>\n" +
-      "endobj\n" +
-      "2 0 obj\n" +
-      `<< /Type /Pages /Count ${pagesCount} /Kids [${kidsRefs.join(" ")}] >>\n` +
-      "endobj\n" +
-      pageObjs.join("") +
-      "xref\n" +
+      '%PDF-1.4\n' +
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n' +
+      '2 0 obj\n' +
+      `<< /Type /Pages /Count ${pagesCount} /Kids [${kidsRefs.join(' ')}] >>\n` +
+      'endobj\n' +
+      pageObjs.join('') +
+      'xref\n' +
       `0 ${totalObjs}\n` +
-      "0000000000 65535 f \n" +
-      "trailer\n" +
+      '0000000000 65535 f \n' +
+      'trailer\n' +
       `<< /Size ${totalObjs} /Root 1 0 R >>\n` +
-      "startxref\n" +
-      "0\n" +
-      "%%EOF";
-
-    let binary = "";
-    for (let i = 0; i < pdf.length; i++) {
-      binary += String.fromCharCode(pdf.charCodeAt(i) & 255);
-    }
-
-    return "data:application/pdf;base64," + btoa(binary);
+      'startxref\n0\n%%EOF';
+    let binary = '';
+    for (let i = 0; i < pdf.length; i++) binary += String.fromCharCode(pdf.charCodeAt(i) & 255);
+    return 'data:application/pdf;base64,' + btoa(binary);
   }
 
   function getSelfTestButton() {
     return (
-      document.getElementById("devSelfTestBtn") ||
+      document.getElementById('devSelfTestBtn') ||
       document.querySelector("[data-action='dev-self-test']") ||
-      document.querySelector("[data-self-test]") ||
-      document.getElementById("btnDevSingleSelfTest")
+      document.querySelector('[data-self-test]') ||
+      document.getElementById('btnDevSingleSelfTest')
     );
   }
 
   function captureRuntimeSnapshot() {
-    return {
-      lessonModules: Array.isArray(window.lessonModules)
-        ? window.lessonModules.map(m => ({ ...m }))
-        : window.lessonModules,
-      activeExamModule: window.activeExamModule ? { ...window.activeExamModule } : window.activeExamModule,
-      currentRoundMode: window.currentRoundMode,
-      learnerModesState: window.learnerModesState
-        ? JSON.parse(JSON.stringify(window.learnerModesState))
-        : window.learnerModesState,
+    const mods = getModulesRef();
+    const snap = {
+      lessonModules: Array.isArray(mods) ? mods.slice() : mods,
+      activeModuleIndex: getActiveIdxRef(),
+      activeExamModule: getActiveExamRef(),
+      currentRoundMode: getRoundModeRef(),
+      learnerModesState: getLearnerModesRef(),
       pdfMode: window.pdfMode,
-      uploadedPdfs: Array.isArray(window.uploadedPdfs)
-        ? window.uploadedPdfs.map(p => ({ ...p }))
-        : window.uploadedPdfs,
-      uploadedImages: Array.isArray(window.uploadedImages)
-        ? window.uploadedImages.map(im => ({ ...im }))
-        : window.uploadedImages,
-      storageMaster: localStorage.getItem("AI_QUIZ_MASTER_MODULES"),
-      storageLocalState: localStorage.getItem("AI_QUIZ_LOCAL_STATE"),
-      storageFormState: localStorage.getItem("AI_QUIZ_LOCAL_FORM_STATE")
+      uploadedPdfs: window.uploadedPdfs,
+      uploadedImages: window.uploadedImages,
+      currentFormPdfs: window.currentFormPdfs,
+      storage: {}
     };
+    TRACKED_STORAGE_KEYS.forEach(k => {
+      try { snap.storage[k] = localStorage.getItem(k); } catch (_) { snap.storage[k] = null; }
+    });
+    return snap;
   }
 
   function restoreRuntimeSnapshot(backup) {
     if (!backup) return;
-    window.lessonModules = backup.lessonModules;
-    if (typeof lessonModules !== "undefined") {
-      lessonModules = backup.lessonModules;
+    try {
+      setModulesRef(backup.lessonModules);
+      if (backup.activeModuleIndex !== undefined) setActiveIdxRef(backup.activeModuleIndex);
+      setActiveExamRef(backup.activeExamModule);
+      if (backup.currentRoundMode !== undefined) setRoundModeRef(backup.currentRoundMode);
+      if (backup.learnerModesState !== undefined) setLearnerModesRef(backup.learnerModesState);
+      window.pdfMode = backup.pdfMode;
+      window.uploadedPdfs = backup.uploadedPdfs;
+      window.uploadedImages = backup.uploadedImages;
+      window.currentFormPdfs = backup.currentFormPdfs;
+    } finally {
+      Object.keys(backup.storage || {}).forEach(key => {
+        try {
+          const val = backup.storage[key];
+          if (val === null || val === undefined) localStorage.removeItem(key);
+          else localStorage.setItem(key, val);
+        } catch (_) {}
+      });
+      refreshDevPackUi();
     }
-    window.activeExamModule = backup.activeExamModule;
-    if (typeof activeExamModule !== "undefined") {
-      activeExamModule = backup.activeExamModule;
-    }
-    window.currentRoundMode = backup.currentRoundMode;
-    if (typeof currentRoundMode !== "undefined" && backup.currentRoundMode !== undefined) {
-      currentRoundMode = backup.currentRoundMode;
-    }
-    window.learnerModesState = backup.learnerModesState;
-    if (typeof learnerModesState !== "undefined" && backup.learnerModesState !== undefined) {
-      learnerModesState = backup.learnerModesState;
-    }
-    window.pdfMode = backup.pdfMode;
-    window.uploadedPdfs = backup.uploadedPdfs;
-    window.uploadedImages = backup.uploadedImages;
+  }
 
-    const restoreKey = (key, val) => {
-      if (val === null || val === undefined) {
-        localStorage.removeItem(key);
-      } else {
-        localStorage.setItem(key, val);
-      }
+  function pagesOf(pdf) {
+    if (!pdf) return NaN;
+    const v = pdf.numPages !== undefined ? pdf.numPages : pdf.pageCount;
+    return Number(v);
+  }
+
+  function runOriginalInlineSelfTests() {
+    const subchecks = {};
+    const hasConsoleBar = Boolean(document.getElementById('devConsoleBar'));
+    const hasToggleFn = typeof window.toggleDevConsoleBar === 'function';
+    const hasSaveSnapFn = typeof window.devConsoleSaveSnapshot === 'function';
+    const hasLoadSnapFn = typeof window.devConsoleLoadSnapshot === 'function';
+    const hasStageFn = typeof window.runDevStageInjection === 'function';
+    const hasStorageUtils =
+      typeof window.persistToLocalStorage === 'function' &&
+      typeof window.restoreFromLocalStorage === 'function' &&
+      typeof window.clonePdfsForStorage === 'function' &&
+      typeof window.normalizeImportedPdfs === 'function';
+    const hasExcelMergeUtils =
+      typeof window.parseModulesFromExcelArrayBuffer === 'function' &&
+      typeof window.shiftPdfPageRefs === 'function' &&
+      typeof window.computePdfPageOffsets === 'function' &&
+      typeof window.buildWrongQuestionsWorkbook === 'function';
+    const hasLearnerSrvUtils =
+      typeof window.srvNormalizePdfs === 'function' &&
+      typeof window.srvApplyPdfFieldsToModule === 'function' &&
+      typeof window.srvCollectPdfWarnings === 'function' &&
+      typeof window.srvSaveLocalFallback === 'function';
+
+    subchecks.consoleBarDom = hasConsoleBar;
+    subchecks.consoleBarActions = hasToggleFn && hasSaveSnapFn && hasLoadSnapFn && hasStageFn;
+    subchecks.storageBlock20 = hasStorageUtils;
+    subchecks.excelMergeBlock30 = hasExcelMergeUtils;
+    subchecks.learnerServerBlock35 = hasLearnerSrvUtils;
+
+    const failed = Object.keys(subchecks).filter(k => subchecks[k] !== true);
+    return {
+      ok: failed.length === 0,
+      subchecks,
+      failed
     };
-    restoreKey("AI_QUIZ_MASTER_MODULES", backup.storageMaster);
-    restoreKey("AI_QUIZ_LOCAL_STATE", backup.storageLocalState);
-    restoreKey("AI_QUIZ_LOCAL_FORM_STATE", backup.storageFormState);
   }
 
   async function runPdfSelfTest() {
     const backup = captureRuntimeSnapshot();
     const checks = {};
+    const notes = {};
+    const missingDeps = [];
+
+    const run = async (name, fn) => {
+      try {
+        const r = await fn();
+        checks[name] = (r === undefined) ? true : r;
+      } catch (err) {
+        checks[name] = false;
+        notes[name] = String((err && err.message) || err);
+      }
+    };
+    const needFn = (label, fn) => {
+      if (typeof fn === 'function') return true;
+      if (!missingDeps.includes(label)) missingDeps.push(label);
+      return false;
+    };
 
     try {
       const mockPdf = createMockPdfDataUrl(2);
-      const mockBody = atob(mockPdf.split(",")[1]);
-
-      checks.mockPdf =
-        mockBody.startsWith("%PDF-1.4") &&
-        mockBody.includes("xref") &&
-        mockBody.includes("trailer") &&
-        mockBody.includes("/Count 2");
-
       const originalPdf = {
-        id: "self-test-pdf",
-        name: "self-test.pdf",
+        id: 'self-test-pdf',
+        name: 'self-test.pdf',
         numPages: 2,
+        pageCount: 2,
         dataUrl: mockPdf
       };
-
-      const testModule = {
-        id: "self-test-mod-1",
-        title: "Self Test PDF Module",
+      const makeTestModule = () => ({
+        id: 'self-test-mod-1',
+        title: 'Self Test PDF Module',
         pdfMode: true,
-        uploadedPdfs: [originalPdf],
+        uploadedPdfs: [{ ...originalPdf }],
         uploadedImages: [],
         quizSets: {
-          round1: [{ id: 1, q: "Q1", pdf_page: 1 }],
-          round2: [{ id: 2, q: "Q2" }],
+          round1: [{ id: 1, q: 'Q1', pdf_page: 1 }],
+          round2: [{ id: 2, q: 'Q2' }],
           cloze: []
         },
         stories: []
-      };
+      });
 
-      window.lessonModules = [testModule];
-      if (typeof lessonModules !== "undefined") lessonModules = window.lessonModules;
-      window.pdfMode = true;
-      window.uploadedPdfs = [originalPdf];
+      await run('mockPdf', () => {
+        const body = atob(mockPdf.split(',')[1]);
+        return body.startsWith('%PDF-1.4') &&
+          body.includes('xref') &&
+          body.includes('trailer') &&
+          body.includes('/Count 2');
+      });
 
-      if (typeof window.persistToLocalStorage === "function") {
-        await Promise.resolve(window.persistToLocalStorage());
-      }
+      await run('localStorageRoundTrip', async () => {
+        const persist = getPersistFn();
+        const restore = getRestoreFn();
+        if (!needFn('persistToLocalStorage', persist) || !needFn('restoreFromLocalStorage', restore)) return false;
 
-      window.lessonModules = [];
-      window.pdfMode = false;
-      window.uploadedPdfs = [];
+        setModulesRef([makeTestModule()]);
+        await Promise.resolve(persist());
+        const raw = localStorage.getItem(KEY_MASTER) || '';
 
-      if (typeof window.restoreFromLocalStorage === "function") {
-        await Promise.resolve(window.restoreFromLocalStorage());
-      }
+        setModulesRef([]);
+        await Promise.resolve(restore());
 
-      const restoredMod = Array.isArray(window.lessonModules) ? window.lessonModules[0] : null;
-      checks.localStorageRoundTrip =
-        window.pdfMode === true &&
-        Array.isArray(window.uploadedPdfs) &&
-        window.uploadedPdfs.length === 1 &&
-        window.uploadedPdfs[0].name === "self-test.pdf" &&
-        window.uploadedPdfs[0].numPages === 2 &&
-        restoredMod !== null &&
-        restoredMod.pdfMode === true &&
-        Array.isArray(restoredMod.uploadedPdfs) &&
-        restoredMod.uploadedPdfs.length === 1;
+        const mods = getModulesRef();
+        const r = Array.isArray(mods) ? mods[0] : null;
+        const p = r && Array.isArray(r.uploadedPdfs) ? r.uploadedPdfs[0] : null;
+        return raw.includes('uploadedPdfs') &&
+          !!r && r.pdfMode === true &&
+          !!p && p.name === 'self-test.pdf' &&
+          pagesOf(p) === 2 &&
+          p.dataUrl === mockPdf &&
+          p.img === undefined &&
+          Array.isArray(r.uploadedImages) && r.uploadedImages.length === 0;
+      });
 
-      const hugeDataUrl =
-        "data:application/pdf;base64," + "A".repeat(1600000);
-      const originalHugeLength = hugeDataUrl.length;
-      const memorySourcePdf = {
-        id: "oversize-pdf",
-        name: "oversize.pdf",
-        numPages: 1,
-        dataUrl: hugeDataUrl
-      };
+      const hugeDataUrl = 'data:application/pdf;base64,' + 'A'.repeat(1600000);
+      const hugeLen = hugeDataUrl.length;
 
-      if (typeof window.clonePdfsForStorage === "function") {
-        const stored = window.clonePdfsForStorage([memorySourcePdf]);
-
-        checks.oversizeTrim =
-          Array.isArray(stored) &&
-          stored[0].dataUrl === "" &&
+      await run('oversizeTrim', () => {
+        const clone = window.clonePdfsForStorage || window.clonePdfsForPersist;
+        if (!needFn('clonePdfsForStorage', clone)) return false;
+        const src = { id: 'oversize-pdf', name: 'oversize.pdf', numPages: 1, dataUrl: hugeDataUrl };
+        const srcList = [src];
+        const stored = clone(srcList);
+        return Array.isArray(stored) &&
+          stored !== srcList &&
+          stored[0] !== src &&
+          stored[0].dataUrl === '' &&
           stored[0].pdfDataTrimmed === true &&
-          memorySourcePdf.dataUrl === hugeDataUrl &&
-          hugeDataUrl.length === originalHugeLength;
-      } else {
-        checks.oversizeTrim = false;
-      }
+          stored[0].pdfDataMissing === true &&
+          pagesOf(stored[0]) === 1 &&
+          src.dataUrl === hugeDataUrl &&
+          src.dataUrl.length === hugeLen &&
+          src.pdfDataTrimmed === undefined;
+      });
 
-      const numberQuestion = {
-        round: 1,
-        pdf_page: 3
-      };
+      await run('oversizePersist', async () => {
+        const persist = getPersistFn();
+        if (!needFn('persistToLocalStorage', persist)) return false;
+        const m = makeTestModule();
+        m.id = 'self-test-mod-huge';
+        m.uploadedPdfs = [{ id: 'huge', name: 'huge.pdf', numPages: 3, dataUrl: hugeDataUrl }];
+        setModulesRef([m]);
+        await Promise.resolve(persist());
+        const parsed = JSON.parse(localStorage.getItem(KEY_MASTER) || '[]');
+        const sp = parsed[0] && parsed[0].uploadedPdfs ? parsed[0].uploadedPdfs[0] : null;
+        const mem = getModulesRef()[0].uploadedPdfs[0];
+        return !!sp &&
+          sp.dataUrl === '' &&
+          sp.pdfDataTrimmed === true &&
+          sp.pdfDataMissing === true &&
+          pagesOf(sp) === 3 &&
+          mem.dataUrl === hugeDataUrl &&
+          mem.pdfDataTrimmed !== true;
+      });
 
-      const arrayQuestion = {
-        round: 1,
-        pdf_pages: [1, 3]
-      };
+      await run('mergeOffsetNumber', () => {
+        if (!needFn('shiftPdfPageRefs', window.shiftPdfPageRefs)) return false;
+        const q = { round: 1, pdf_page: 3 };
+        window.shiftPdfPageRefs(q, 4);
+        return q.pdf_page === 7;
+      });
+      await run('mergeOffsetArrayAndString', () => {
+        if (!needFn('shiftPdfPageRefs', window.shiftPdfPageRefs)) return false;
+        const a = { round: 1, pdf_pages: [1, 3] };
+        const b = { round: 1, pdf_page: [2, 3] };
+        const c = { round: 1, pdf_page: '1,3' };
+        window.shiftPdfPageRefs(a, 4);
+        window.shiftPdfPageRefs(b, 4);
+        window.shiftPdfPageRefs(c, 4);
+        return Array.isArray(a.pdf_pages) && a.pdf_pages[0] === 5 && a.pdf_pages[1] === 7 &&
+          Array.isArray(b.pdf_page) && b.pdf_page[0] === 6 && b.pdf_page[1] === 7 &&
+          c.pdf_page === '5,7';
+      });
+      await run('mergeOffsetNull', () => {
+        if (!needFn('shiftPdfPageRefs', window.shiftPdfPageRefs)) return false;
+        const q = { round: 1, pdf_page: null };
+        window.shiftPdfPageRefs(q, 4);
+        return q.pdf_page === null;
+      });
 
-      if (typeof window.shiftPdfPageRefs === "function") {
-        window.shiftPdfPageRefs(numberQuestion, 4);
-        window.shiftPdfPageRefs(arrayQuestion, 4);
-      }
-
-      checks.mergeOffsetNumber =
-        numberQuestion.pdf_page === 7;
-
-      checks.mergeOffsetArray =
-        Array.isArray(arrayQuestion.pdf_pages) &&
-        arrayQuestion.pdf_pages[0] === 5 &&
-        arrayQuestion.pdf_pages[1] === 7;
-
-      const legacy = {
-        name: "legacy-module",
-        round1: [],
-        round2: []
-      };
-      const normalizedLegacy = typeof window.srvApplyPdfFieldsToModule === "function"
-        ? window.srvApplyPdfFieldsToModule({ ...legacy }, legacy)
-        : { ...legacy, pdfMode: false, uploadedPdfs: [] };
-
-      checks.legacyFile =
-        legacy.pdfMode !== true &&
-        legacy.uploadedPdfs === undefined &&
-        normalizedLegacy.pdfMode === false &&
-        Array.isArray(normalizedLegacy.uploadedPdfs) &&
-        normalizedLegacy.uploadedPdfs.length === 0;
-
-      if (typeof window.runDevPdfExcelAsyncCheck === "function") {
-        checks.excelRoundTrip =
-          (await Promise.resolve(
-            window.runDevPdfExcelAsyncCheck(testModule)
-          )) !== false;
-      } else if (
-        typeof ExcelJS !== "undefined" &&
-        typeof window.saveJsonStringToSheet === "function" &&
-        typeof window.loadJsonStringFromSheet === "function" &&
-        typeof window.parseModulesFromExcelArrayBuffer === "function"
-      ) {
-        const wb = new ExcelJS.Workbook();
-        const ws = wb.addWorksheet("ChunkTest");
-        const chunkedPayload = {
-          ...testModule,
+      await run('mergeCumulativeOffset', () => {
+        if (!needFn('computePdfPageOffsets', window.computePdfPageOffsets)) return false;
+        const mk = (n, trimmed) => ({
+          pdfMode: true,
           uploadedPdfs: [{
-            ...originalPdf,
-            dataUrl: "data:application/pdf;base64," + "B".repeat(60000)
+            id: 'x' + n,
+            name: 'x' + n + '.pdf',
+            numPages: n,
+            dataUrl: trimmed ? '' : 'data:application/pdf;base64,AA',
+            pdfDataTrimmed: Boolean(trimmed),
+            pdfDataMissing: Boolean(trimmed)
           }]
-        };
-        window.saveJsonStringToSheet(ws, JSON.stringify(chunkedPayload));
+        });
+        const offs = window.computePdfPageOffsets([mk(2, true), mk(3, false), mk(1, false)]);
+        return Array.isArray(offs) && offs[0] === 0 && offs[1] === 2 && offs[2] === 5;
+      });
+
+      await run('legacyFile', () => {
+        if (!needFn('srvApplyPdfFieldsToModule', window.srvApplyPdfFieldsToModule)) return false;
+        const legacy = { name: 'legacy-module', round1: [], round2: [] };
+        const out = window.srvApplyPdfFieldsToModule({ ...legacy }, legacy);
+        return legacy.pdfMode === undefined &&
+          legacy.uploadedPdfs === undefined &&
+          out.pdfMode === false &&
+          Array.isArray(out.uploadedPdfs) && out.uploadedPdfs.length === 0;
+      });
+      await run('otherModeNoPdf', () => {
+        if (!needFn('srvApplyPdfFieldsToModule', window.srvApplyPdfFieldsToModule)) return false;
+        const m = { moduleMode: 'copy_exam', uploadedPdfs: [{ ...originalPdf }], pdfMode: true };
+        const out = window.srvApplyPdfFieldsToModule(m, m);
+        return out.pdfMode === false && Array.isArray(out.uploadedPdfs) && out.uploadedPdfs.length === 0;
+      });
+      await run('pdfModuleKeepsPdfsWithoutFlag', () => {
+        if (!needFn('srvApplyPdfFieldsToModule', window.srvApplyPdfFieldsToModule)) return false;
+        const m = { uploadedPdfs: [{ ...originalPdf }] };
+        const out = window.srvApplyPdfFieldsToModule(m, m);
+        return out.pdfMode === true &&
+          out.uploadedPdfs.length === 1 &&
+          out.uploadedPdfs[0].name === 'self-test.pdf' &&
+          out.moduleMode === undefined;
+      });
+      await run('standardModuleKeepsModeWithoutPdf', () => {
+        if (!needFn('srvApplyPdfFieldsToModule', window.srvApplyPdfFieldsToModule)) return false;
+        const m = { moduleMode: 'standard', title: 'plain' };
+        const out = window.srvApplyPdfFieldsToModule(m, m);
+        return out.pdfMode === false && out.moduleMode === 'standard';
+      });
+
+      await run('excelRoundTripPack', async () => {
+        if (typeof ExcelJS === 'undefined') return SKIPPED;
+        const save = getSaveSheetFn();
+        if (!needFn('saveJsonStringToSheet', save) ||
+            !needFn('parseModulesFromExcelArrayBuffer', window.parseModulesFromExcelArrayBuffer)) return false;
+        const bigUrl = 'data:application/pdf;base64,' + 'B'.repeat(60000);
+        const mod = makeTestModule();
+        mod.uploadedPdfs = [{ ...originalPdf, dataUrl: bigUrl }];
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('__PACK_DATA__');
+        save(ws, JSON.stringify([mod]));
         const buf = await wb.xlsx.writeBuffer();
-        const parsedBack = await window.parseModulesFromExcelArrayBuffer(buf, "chunk-test.xlsx");
-        checks.excelRoundTrip =
-          Array.isArray(parsedBack) &&
-          parsedBack.length === 1 &&
-          parsedBack[0].pdfMode === true &&
-          Array.isArray(parsedBack[0].uploadedPdfs) &&
-          parsedBack[0].uploadedPdfs.length === 1 &&
-          parsedBack[0].uploadedPdfs[0].numPages === 2;
-      } else {
-        checks.excelRoundTrip = true;
-      }
+        const back = await window.parseModulesFromExcelArrayBuffer(buf, 'pack-test.xlsx');
+        const r = Array.isArray(back) ? back[0] : null;
+        const p = r && Array.isArray(r.uploadedPdfs) ? r.uploadedPdfs[0] : null;
+        return Array.isArray(back) && back.length === 1 &&
+          r.pdfMode === true &&
+          !!p && pagesOf(p) === 2 && p.dataUrl === bigUrl && p.img === undefined;
+      });
+      await run('excelRoundTripSingle', async () => {
+        if (typeof ExcelJS === 'undefined') return SKIPPED;
+        const save = getSaveSheetFn();
+        if (!needFn('saveJsonStringToSheet', save) ||
+            !needFn('parseModulesFromExcelArrayBuffer', window.parseModulesFromExcelArrayBuffer)) return false;
+        const bigUrl = 'data:application/pdf;base64,' + 'C'.repeat(60000);
+        const pdfs = [{ ...originalPdf, dataUrl: bigUrl }];
+        const state = {
+          topic: 'Self Test Single',
+          pdfMode: true,
+          pdfs,
+          uploadedPdfs: pdfs,
+          round1: [{ id: 1, q: 'Q1', correct: 'A', wrong: ['B', 'C', 'D'], exp: '', pdf_page: 2 }],
+          round2: [{ id: 1, q: 'Q2', correct: 'A', wrong: ['B', 'C', 'D'], exp: '' }],
+          cloze: [], stories: [], images: []
+        };
+        const wb = new ExcelJS.Workbook();
+        save(wb.addWorksheet('__APP_STATE__'), JSON.stringify(state));
+        const buf = await wb.xlsx.writeBuffer();
+        const back = await window.parseModulesFromExcelArrayBuffer(buf, 'single-test.xlsx');
+        const r = Array.isArray(back) ? back[0] : null;
+        const p = r && Array.isArray(r.uploadedPdfs) ? r.uploadedPdfs[0] : null;
+        const q1 = r && r.quizSets && r.quizSets.round1 ? r.quizSets.round1[0] : null;
+        return !!r && r.pdfMode === true &&
+          !!p && pagesOf(p) === 2 && p.dataUrl === bigUrl &&
+          !!q1 && q1.pdf_page === 2;
+      });
 
-      const failed = Object.keys(checks)
-        .filter(key => checks[key] !== true);
+      await run('wrongQuestionsRoundTrip', async () => {
+        if (typeof ExcelJS === 'undefined' ||
+            typeof window.buildWrongQuestionsWorkbook !== 'function' ||
+            typeof window.parseModulesFromExcelArrayBuffer !== 'function') return SKIPPED;
+        const wrong = [{ id: 1, q: 'W1', correct: 'A', wrong: ['B', 'C', 'D'], exp: '', pdf_page: 2 }];
+        const wb = await Promise.resolve(window.buildWrongQuestionsWorkbook(
+          wrong, 'Self Test', 'tester', [], { pdfMode: true, uploadedPdfs: [{ ...originalPdf }] }
+        ));
+        const buf = await wb.xlsx.writeBuffer();
+        const back = await window.parseModulesFromExcelArrayBuffer(buf, 'ข้อที่ต้องทวน.xlsx');
+        const r = Array.isArray(back) ? back[0] : null;
+        return !!r && r.isReviewModule === true &&
+          r.pdfMode === true &&
+          Array.isArray(r.uploadedPdfs) && r.uploadedPdfs.length === 1 &&
+          Array.isArray(r.quizSets && r.quizSets.round1) && r.quizSets.round1.length === 0;
+      });
 
+      await run('memoryUntouchedAfterPersist', async () => {
+        const persist = getPersistFn();
+        if (!needFn('persistToLocalStorage', persist)) return false;
+        const m = makeTestModule();
+        const before = JSON.stringify(m.uploadedPdfs);
+        setModulesRef([m]);
+        await Promise.resolve(persist());
+        return JSON.stringify(getModulesRef()[0].uploadedPdfs) === before;
+      });
+
+      const failed = Object.keys(checks).filter(k => checks[k] === false);
+      const skipped = Object.keys(checks).filter(k => checks[k] === SKIPPED);
       return {
         ok: failed.length === 0,
         checks,
-        failed
+        failed,
+        skipped,
+        notes,
+        missingDeps
       };
     } finally {
       restoreRuntimeSnapshot(backup);
     }
   }
 
-  window.runDevPdfSelfTest = runPdfSelfTest;
+  function findOriginalSelfTest() {
+    const names = ['runDevSelfTest', 'runSelfTest', 'devRunSelfTest', 'runAllSelfTests'];
+    for (const n of names) {
+      const fn = window[n];
+      if (typeof fn === 'function' && fn !== runCombinedSelfTest && !fn.__pdfCombinedWrapper) return fn;
+    }
+    return null;
+  }
 
-  const button = getSelfTestButton();
-
-  if (button && !button.dataset.pdfSelfTestBound) {
-    button.dataset.pdfSelfTestBound = "true";
-
-    button.addEventListener("click", async (event) => {
-      if (event && typeof event.stopImmediatePropagation === "function") {
-        event.stopImmediatePropagation();
+  async function runCombinedSelfTest() {
+    const backup = captureRuntimeSnapshot();
+    try {
+      const report = { ok: true, original: null, pdf: null };
+      const original = findOriginalSelfTest();
+      if (original) {
+        try {
+          const r = await Promise.resolve(original());
+          report.original = (r && typeof r === 'object') ? r : { ok: r !== false, raw: r };
+        } catch (err) {
+          report.original = { ok: false, error: String(err) };
+        }
+      } else {
+        report.original = runOriginalInlineSelfTests();
       }
+      report.pdf = await runPdfSelfTest();
+      report.ok = report.pdf.ok === true && (!report.original || report.original.ok !== false);
+      window.__lastDevSelfTestReport = report;
+      try { console.log('[Self-Test]', report); } catch (_) {}
+      return report;
+    } finally {
+      restoreRuntimeSnapshot(backup);
+    }
+  }
+  runCombinedSelfTest.__pdfCombinedWrapper = true;
+
+  window.runDevPdfSelfTest = runPdfSelfTest;
+  window.runDevCombinedSelfTest = runCombinedSelfTest;
+  window.runDevConsoleSelfTest = runCombinedSelfTest;
+
+  function bindSelfTestButton() {
+    const button = getSelfTestButton();
+    if (!button || button.dataset.pdfSelfTestBound) return Boolean(button);
+    button.dataset.pdfSelfTestBound = 'true';
+    if (button.hasAttribute('onclick')) button.removeAttribute('onclick');
+
+    button.addEventListener('click', async (event) => {
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      if (event && typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      if (button.dataset.selfTestRunning === 'true') return;
+      button.dataset.selfTestRunning = 'true';
       const oldText = button.innerText;
       button.disabled = true;
-      button.innerText = "กำลังทดสอบ PDF...";
+      button.innerText = 'กำลังทดสอบ...';
+      delete button.dataset.selfTestError;
 
       try {
-        const report = await new Promise((resolve, reject) => {
-          Promise.resolve()
-            .then(() => runPdfSelfTest())
-            .then(resolve, reject);
-        });
-
+        const report = await runCombinedSelfTest();
         button.dataset.selfTestResult = JSON.stringify(report);
-        button.innerText = report.ok
-          ? "Self-Test PASS"
-          : "Self-Test FAIL";
+        button.innerText = report.ok ? 'Self-Test PASS' : 'Self-Test FAIL';
       } catch (error) {
         button.dataset.selfTestError = String(error);
-        button.innerText = "Self-Test FAIL";
+        button.innerText = 'Self-Test FAIL';
       } finally {
         button.disabled = false;
-
-        if (
-          !button.dataset.selfTestResult &&
-          !button.dataset.selfTestError
-        ) {
-          button.innerText = oldText;
-        }
+        delete button.dataset.selfTestRunning;
+        if (!button.dataset.selfTestResult && !button.dataset.selfTestError) button.innerText = oldText;
       }
     });
+    return true;
+  }
+
+  if (!bindSelfTestButton()) {
+    document.addEventListener('DOMContentLoaded', bindSelfTestButton);
+    window.addEventListener('load', bindSelfTestButton);
   }
 })();
+</script>
 <!-- [/BLOCK:34_JS_DEV_CONSOLE_SAVE_TEST_INJECT] -->
 
 <!-- [BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
+<script>
 // =========================================================================
-// LEARNER PORTAL & SERVER LESSONS: PDF compatibility patch
+// LEARNER PORTAL & SERVER LESSONS: Portal navigation, Server/Local cache & PDF compatibility
 // =========================================================================
-// คงฟังก์ชันเดิมทั้งหมดของบล็อก 35 ไว้
-// เพิ่มเฉพาะ helper และ wrapper ที่ตรวจ marker ก่อนติดตั้ง
 
-(function installServerPdfCompatibilityPatch() {
-  "use strict";
+(function installLearnerPortalAndServerLessons() {
+  'use strict';
 
-  if (window.__SERVER_PDF_COMPATIBILITY_PATCH_INSTALLED__) return;
-  window.__SERVER_PDF_COMPATIBILITY_PATCH_INSTALLED__ = true;
+  const SERVER_CACHE_KEY = 'AI_QUIZ_SERVER_LESSONS_CACHE_V1';
+  let activePortalMode = window.activePortalMode || 'browse';
+  window.activePortalMode = activePortalMode;
+
+  function escapePortalHtml(str) {
+    return String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  window.escapePortalHtml = escapePortalHtml;
+
+  function setActivePortalMode(mode) {
+    activePortalMode = String(mode || 'browse');
+    window.activePortalMode = activePortalMode;
+  }
+  window.setActivePortalMode = setActivePortalMode;
+
+  function notifyPortal(msg) {
+    try {
+      if (typeof window.showToast === 'function') {
+        window.showToast(msg);
+        return;
+      }
+    } catch (_) {}
+    try { console.log('[LearnerPortal]', msg); } catch (_) {}
+  }
+
+  function getPortalLessonModules() {
+    try { if (typeof lessonModules !== 'undefined' && Array.isArray(lessonModules)) return lessonModules; } catch (_) {}
+    return Array.isArray(window.lessonModules) ? window.lessonModules : [];
+  }
+
+  function setPortalLessonModules(mods) {
+    const arr = Array.isArray(mods) ? mods : [];
+    try { if (typeof lessonModules !== 'undefined') lessonModules = arr; } catch (_) {}
+    window.lessonModules = arr;
+  }
+
+  function readServerLessonsCache() {
+    try {
+      const raw = localStorage.getItem(SERVER_CACHE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function srvSaveLocalFallback(key, value) {
+    const text = typeof value === 'string' ? value : JSON.stringify(value);
+    window.__srvLastFallbackDropped = 0;
+    try {
+      localStorage.setItem(key, text);
+      return true;
+    } catch (quotaErr) {
+      if (!Array.isArray(value) || value.length <= 1) return false;
+      const remaining = value.slice();
+      while (remaining.length > 1) {
+        let biggestIdx = 0;
+        let biggestLen = -1;
+        remaining.forEach((item, i) => {
+          const len = JSON.stringify(item).length;
+          if (len > biggestLen) { biggestLen = len; biggestIdx = i; }
+        });
+        remaining.splice(biggestIdx, 1);
+        window.__srvLastFallbackDropped += 1;
+        try {
+          localStorage.setItem(key, JSON.stringify(remaining));
+          return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+  }
+
+  function writeServerLessonsCache(list) {
+    const arr = Array.isArray(list) ? list : [];
+    window.__srvServerLessonsMemoryCache = arr;
+    return srvSaveLocalFallback(SERVER_CACHE_KEY, arr);
+  }
+
+  function getServerLessonsStore() {
+    if (Array.isArray(window.__srvServerLessonsMemoryCache)) {
+      return window.__srvServerLessonsMemoryCache;
+    }
+    const cached = readServerLessonsCache();
+    window.__srvServerLessonsMemoryCache = cached;
+    return cached;
+  }
 
   function fallbackNormalizePdfs(raw) {
     const source = Array.isArray(raw)
@@ -14598,195 +15079,481 @@ SEARCH:
           : [];
 
     return source.map((item, index) => {
-      const value = item && typeof item === "object"
-        ? item
-        : {};
-
-      const pages = Number(value.numPages);
-      const dataUrl = typeof value.dataUrl === "string"
-        ? value.dataUrl
-        : "";
+      const value = item && typeof item === 'object' ? item : {};
+      const pages = Number(value.numPages !== undefined ? value.numPages : value.pageCount);
+      const normalizedPages = Number.isFinite(pages) && pages > 0 ? Math.floor(pages) : 0;
+      const dataUrl = typeof value.dataUrl === 'string' ? value.dataUrl : '';
       const pdfDataTrimmed = value.pdfDataTrimmed === true;
       const pdfDataMissing =
         value.pdfDataMissing === true ||
-        (!pdfDataTrimmed && dataUrl.trim() === "");
+        dataUrl.trim() === '';
 
-      return {
-        id: String(value.id || "pdf-" + (index + 1)),
-        name: String(
-          value.name || "document-" + (index + 1) + ".pdf"
-        ),
-        numPages: Number.isFinite(pages) && pages > 0
-          ? Math.floor(pages)
-          : 0,
+      const out = {
+        id: String(value.id || 'pdf-' + (index + 1)),
+        name: String(value.name || 'document-' + (index + 1) + '.pdf'),
+        numPages: normalizedPages,
+        pageCount: normalizedPages,
         dataUrl,
         pdfDataTrimmed,
         pdfDataMissing
       };
+      if (value.size !== undefined) out.size = value.size;
+      if (value.type) out.type = String(value.type);
+      if (value.lastModified !== undefined) out.lastModified = value.lastModified;
+      return out;
     });
   }
 
+  window.fallbackNormalizePdfs = fallbackNormalizePdfs;
+
   window.srvNormalizePdfs = function srvNormalizePdfs(raw) {
-    const source = raw &&
-      typeof raw === "object" &&
-      !Array.isArray(raw)
+    const source = raw && typeof raw === 'object' && !Array.isArray(raw)
       ? (raw.uploadedPdfs || raw.pdfs || raw)
       : raw;
 
-    if (typeof window.normalizeUploadedPdfs === "function") {
-      return window.normalizeUploadedPdfs(source);
-    }
-
+    try {
+      if (typeof window.normalizeImportedPdfs === 'function') {
+        const r = window.normalizeImportedPdfs(source);
+        if (Array.isArray(r)) {
+          return r.map((item, idx) => {
+            const p = item && typeof item === 'object' ? item : {};
+            const pages = Number(p.numPages !== undefined ? p.numPages : p.pageCount);
+            const normPages = Number.isFinite(pages) && pages > 0 ? Math.floor(pages) : 0;
+            const dUrl = typeof p.dataUrl === 'string' ? p.dataUrl : '';
+            const isTrim = Boolean(p.pdfDataTrimmed);
+            const isMiss = Boolean(p.pdfDataMissing || dUrl.trim() === '');
+            const out = {
+              id: String(p.id || 'pdf-' + (idx + 1)),
+              name: String(p.name || 'document-' + (idx + 1) + '.pdf'),
+              numPages: normPages,
+              pageCount: normPages,
+              dataUrl: dUrl,
+              pdfDataTrimmed: isTrim,
+              pdfDataMissing: isMiss
+            };
+            if (p.size !== undefined) out.size = p.size;
+            if (p.type) out.type = String(p.type);
+            if (p.lastModified !== undefined) out.lastModified = p.lastModified;
+            return out;
+          });
+        }
+      }
+      if (typeof window.normalizeUploadedPdfs === 'function') {
+        const r = window.normalizeUploadedPdfs(source);
+        if (Array.isArray(r)) return fallbackNormalizePdfs(r);
+      }
+    } catch (_) {}
     return fallbackNormalizePdfs(source);
   };
 
-  window.srvApplyPdfFieldsToModule =
-    function srvApplyPdfFieldsToModule(module, source) {
-      const target = module && typeof module === "object"
-        ? module
-        : {};
+  window.srvApplyPdfFieldsToModule = function srvApplyPdfFieldsToModule(module, source) {
+    const target = module && typeof module === 'object' ? module : {};
+    const input = source && typeof source === 'object' ? source : target;
 
-      const input = source && typeof source === "object"
-        ? source
-        : target;
+    const incomingPdfs =
+      input.uploadedPdfs !== undefined
+        ? input.uploadedPdfs
+        : input.pdfs !== undefined
+          ? input.pdfs
+          : target.uploadedPdfs !== undefined
+            ? target.uploadedPdfs
+            : target.pdfs;
+    const hasIncomingPdfs = Array.isArray(incomingPdfs) && incomingPdfs.length > 0;
 
-      const incomingPdfs =
-        input.uploadedPdfs ||
-        input.pdfs ||
-        target.uploadedPdfs ||
-        target.pdfs ||
-        [];
+    const hasStandardLikeMarker =
+      input.pdfMode === true ||
+      target.pdfMode === true ||
+      hasIncomingPdfs ||
+      input.moduleMode === 'standard' ||
+      target.moduleMode === 'standard';
+    const isOtherMode =
+      (typeof input.moduleMode === 'string' && input.moduleMode !== '' && input.moduleMode !== 'standard') ||
+      (typeof target.moduleMode === 'string' && target.moduleMode !== '' && target.moduleMode !== 'standard');
+    const isStandardLike = hasStandardLikeMarker && !isOtherMode;
 
-      const hasStandardLikeMarker =
-        input.pdfMode === true ||
-        target.pdfMode === true ||
-        input.moduleMode === "standard" ||
-        target.moduleMode === "standard";
-      const isOtherMode =
-        (typeof input.moduleMode === "string" && input.moduleMode !== "" && input.moduleMode !== "standard") ||
-        (typeof target.moduleMode === "string" && target.moduleMode !== "" && target.moduleMode !== "standard");
-      const isStandardLike = hasStandardLikeMarker && !isOtherMode;
-
-      if (!isStandardLike) {
-        target.pdfMode = false;
-        target.uploadedPdfs = [];
-        delete target.pdfs;
-        delete target.pdfDataTrimmed;
-        delete target.pdfDataMissing;
-        return target;
-      }
-
-      const normalizedList = window.srvNormalizePdfs(incomingPdfs);
-      target.pdfMode = normalizedList.length > 0;
-      target.uploadedPdfs = target.pdfMode ? normalizedList : [];
+    if (!isStandardLike) {
+      target.pdfMode = false;
+      target.uploadedPdfs = [];
       delete target.pdfs;
-
-      const isTrimmed =
-        input.pdfDataTrimmed === true ||
-        target.pdfDataTrimmed === true ||
-        target.uploadedPdfs.some(pdf => pdf.pdfDataTrimmed === true);
-
-      const isMissing =
-        input.pdfDataMissing === true ||
-        target.pdfDataMissing === true ||
-        target.uploadedPdfs.some(pdf => pdf.pdfDataMissing === true);
-
-      if (isTrimmed) {
-        target.pdfDataTrimmed = true;
-      } else {
-        delete target.pdfDataTrimmed;
-      }
-
-      if (isMissing) {
-        target.pdfDataMissing = true;
-      } else {
-        delete target.pdfDataMissing;
-      }
-
-      if (target.moduleMode === "standard") {
-        delete target.moduleMode;
-      }
-
+      delete target.pdfDataTrimmed;
+      delete target.pdfDataMissing;
       return target;
-    };
+    }
+
+    const normalizedList = window.srvNormalizePdfs(Array.isArray(incomingPdfs) ? incomingPdfs : []);
+    target.pdfMode = Boolean(normalizedList.length > 0 || input.pdfMode === true || target.pdfMode === true);
+    target.uploadedPdfs = normalizedList;
+    delete target.pdfs;
+
+    const isTrimmed =
+      input.pdfDataTrimmed === true ||
+      target.pdfDataTrimmed === true ||
+      target.uploadedPdfs.some(pdf => pdf.pdfDataTrimmed === true);
+    const isMissing =
+      input.pdfDataMissing === true ||
+      target.pdfDataMissing === true ||
+      target.uploadedPdfs.some(pdf => pdf.pdfDataMissing === true);
+
+    if (isTrimmed) target.pdfDataTrimmed = true; else delete target.pdfDataTrimmed;
+    if (isMissing) target.pdfDataMissing = true; else delete target.pdfDataMissing;
+
+    if (target.pdfMode && target.moduleMode === 'standard') {
+      delete target.moduleMode;
+    }
+
+    return target;
+  };
 
   function srvCollectPdfWarnings(mod) {
     const warnings = [];
-    const target = (mod && typeof mod === "object") ? mod : {};
+    const target = (mod && typeof mod === 'object') ? mod : {};
     const pdfs = window.srvNormalizePdfs(target.uploadedPdfs || []);
     const hasTrimmed = target.pdfDataTrimmed === true || pdfs.some(p => p.pdfDataTrimmed === true);
     const hasMissing = target.pdfDataMissing === true || pdfs.some(p => p.pdfDataMissing === true);
-    const totalChars = pdfs.reduce((sum, p) => sum + (typeof p.dataUrl === "string" ? p.dataUrl.length : 0), 0);
+    const totalChars = pdfs.reduce((sum, p) => sum + (typeof p.dataUrl === 'string' ? p.dataUrl.length : 0), 0);
 
-    if (hasTrimmed) {
-      warnings.push("⚠️ ไฟล์ PDF บางส่วนถูกตัดข้อมูลภาพในที่เก็บชั่วคราว");
-    }
-    if (hasMissing) {
-      warnings.push("⚠️ พบไฟล์ PDF ที่ไม่มีข้อมูลหน้าในชุดนี้");
-    }
-    if (totalChars >= 1200000) {
-      warnings.push("⚠️ ขนาดรวมของ PDF ใกล้เพดานการจัดเก็บ");
-    }
+    if (hasTrimmed) warnings.push('⚠️ ไฟล์ PDF บางส่วนถูกตัดข้อมูลหน้าเพราะใหญ่เกินเพดานการจัดเก็บ');
+    if (hasMissing) warnings.push('⚠️ พบไฟล์ PDF ที่ไม่มีข้อมูลหน้าในชุดนี้ ต้องอัป PDF ใหม่');
+    if (totalChars >= 1200000) warnings.push('⚠️ ขนาดรวมของ PDF ใกล้เพดานการจัดเก็บ');
     return warnings;
   }
 
   function srvBuildPdfBadgeHtml(mod) {
-    const target = (mod && typeof mod === "object") ? mod : {};
-    if (target.pdfMode !== true || !Array.isArray(target.uploadedPdfs) || target.uploadedPdfs.length === 0) {
-      return "";
+    const target = (mod && typeof mod === 'object') ? mod : {};
+    const hasPdfList = Array.isArray(target.uploadedPdfs) && target.uploadedPdfs.length > 0;
+    if (target.pdfMode !== true && !hasPdfList) {
+      return '';
     }
-    const pagesSum = target.uploadedPdfs.reduce((acc, p) => acc + (Math.max(0, Math.floor(Number(p.numPages) || 0))), 0);
+    const pagesSum = (target.uploadedPdfs || []).reduce(
+      (acc, p) => acc + Math.max(0, Math.floor(Number(p.numPages !== undefined ? p.numPages : p.pageCount) || 0)), 0
+    );
     const warns = srvCollectPdfWarnings(target);
-    const warnText = warns.length > 0 ? ` (${warns.join(" | ")})` : "";
+    const warnText = warns.length > 0 ? ` (${escapePortalHtml(warns.join(' | '))})` : '';
     return `<span class="srv-pdf-badge text-[10px] font-black text-[#783902] bg-[#fceddf] border border-[#e6c19f] px-1.5 py-0.5 rounded">📄 PDF ${pagesSum} หน้า${warnText}</span>`;
   }
 
-  function srvSaveLocalFallback(key, value) {
-    try {
-      localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
-      return true;
-    } catch (quotaErr) {
-      try {
-        const arr = Array.isArray(value) ? value : null;
-        if (arr && arr.length > 1) {
-          const sorted = [...arr].sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length);
-          const trimmedArr = arr.filter(item => item !== sorted[0]);
-          localStorage.setItem(key, JSON.stringify(trimmedArr));
-          return true;
-        }
-      } catch (_) {}
-      return false;
-    }
-  }
-
   function srvPrepareUploadPayload(module, extraPayload = {}) {
-    const applied = window.srvApplyPdfFieldsToModule({ ...(module || {}) }, { ...(extraPayload || {}), ...(module || {}) });
+    const base = module && typeof module === 'object' ? module : {};
+    const applied = window.srvApplyPdfFieldsToModule(
+      { ...base },
+      { ...(extraPayload || {}), ...base }
+    );
     const pdfs = window.srvNormalizePdfs(applied.uploadedPdfs || []);
-    const questionsR1 = Array.isArray(applied.quizSets?.round1) ? applied.quizSets.round1 : [];
-    const pageRefs = questionsR1.map(q => (q && q.pdf_page !== undefined) ? q.pdf_page : null);
+    const questionsR1 = Array.isArray(applied.quizSets && applied.quizSets.round1) ? applied.quizSets.round1 : [];
+    const pageRefs = questionsR1.map(q => {
+      if (!q) return null;
+      if (q.pdf_page !== undefined) return q.pdf_page;
+      if (q.pdf_pages !== undefined) return q.pdf_pages;
+      return null;
+    });
     return {
       ...extraPayload,
       ...applied,
-      pdfMode: applied.pdfMode === true,
+      pdfMode: Boolean(applied.pdfMode === true),
       uploadedPdfs: pdfs,
-      pdfDataMissing: applied.pdfDataMissing === true,
+      pdfDataTrimmed: applied.pdfDataTrimmed === true || pdfs.some(p => p.pdfDataTrimmed === true),
+      pdfDataMissing: applied.pdfDataMissing === true || pdfs.some(p => p.pdfDataMissing === true),
       pdf_page: pageRefs,
       warnings: srvCollectPdfWarnings(applied)
     };
   }
 
-  window.srvCollectPdfWarnings = srvCollectPdfWarnings;
-  window.srvBuildPdfBadgeHtml = srvBuildPdfBadgeHtml;
+  function updateServerCountBadges(count) {
+    const n = Math.max(0, Number(count) || 0);
+    const ids = ['learnerServerCountBadge', 'teacherServerLessonsCount', 'serverLessonsCountHeader'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(n);
+    });
+  }
+
+  function renderLearnerDownloadedPackUI() {
+    const grid = document.getElementById('learnerDownloadedPackGrid');
+    const mods = getPortalLessonModules();
+    const countEl = document.getElementById('learnerDownloadedCountBadge');
+    const compEl = document.getElementById('learnerDownloadedCompletedBadge');
+    const remEl = document.getElementById('learnerDownloadedRemainingBadge');
+    if (countEl) countEl.textContent = String(mods.length);
+    if (compEl) compEl.textContent = '0';
+    if (remEl) remEl.textContent = String(mods.length);
+    if (!grid) return;
+
+    if (mods.length === 0) {
+      grid.innerHTML = `<div class="text-xs text-[#6b7280] py-4">ยังไม่มีบทเรียนที่ดาวน์โหลดไว้ในเครื่อง</div>`;
+      return;
+    }
+
+    grid.innerHTML = mods.map((m, idx) => {
+      const applied = window.srvApplyPdfFieldsToModule({ ...m }, m);
+      const badgeHtml = srvBuildPdfBadgeHtml(applied);
+      const warns = srvCollectPdfWarnings(applied);
+      const warnHtml = warns.length > 0
+        ? `<div class="text-[11px] text-[#92400e] mt-1">${warns.map(w => escapePortalHtml(w)).join('<br>')}</div>`
+        : '';
+      return `
+        <div class="border rounded-lg p-3 bg-white flex flex-col justify-between gap-2" data-module-idx="${idx}">
+          <div>
+            <div class="font-bold text-sm text-[#111827]">${escapePortalHtml(applied.title || applied.name || ('บทเรียนที่ ' + (idx + 1)))}</div>
+            <div class="mt-1 flex flex-wrap gap-1">${badgeHtml}</div>
+            ${warnHtml}
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#1a73e8] text-white" onclick="launchExamFromModule(${idx})">เริ่มทำแบบทดสอบ</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderLearnerServerLessonsUI() {
+    const store = getServerLessonsStore();
+    updateServerCountBadges(store.length);
+
+    const searchInput = document.getElementById('learnerServerSearchInput');
+    const query = String((searchInput && searchInput.value) || '').trim().toLowerCase();
+    const filtered = query
+      ? store.filter(item => String((item && (item.title || item.name)) || '').toLowerCase().includes(query))
+      : store;
+
+    const learnerGrid = document.getElementById('learnerServerLessonsGrid');
+    if (learnerGrid) {
+      if (filtered.length === 0) {
+        learnerGrid.innerHTML = `<div class="text-xs text-[#6b7280] py-4">ไม่พบบทเรียนบนเซิร์ฟเวอร์</div>`;
+      } else {
+        learnerGrid.innerHTML = filtered.map((item, idx) => {
+          const applied = window.srvApplyPdfFieldsToModule({ ...item }, item);
+          const badgeHtml = srvBuildPdfBadgeHtml(applied);
+          const warns = srvCollectPdfWarnings(applied);
+          const warnHtml = warns.length > 0
+            ? `<div class="text-[11px] text-[#92400e] mt-1">${warns.map(w => escapePortalHtml(w)).join('<br>')}</div>`
+            : '';
+          const safeId = escapePortalHtml(item.id || idx);
+          return `
+            <div class="border rounded-lg p-3 bg-white flex flex-col justify-between gap-2" data-server-lesson-id="${safeId}">
+              <div>
+                <div class="font-bold text-sm text-[#111827]">${escapePortalHtml(applied.title || applied.name || ('บทเรียน #' + (idx + 1)))}</div>
+                <div class="mt-1 flex flex-wrap gap-1">${badgeHtml}</div>
+                ${warnHtml}
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#0f766e] text-white" onclick="downloadServerLessonToLearner('${safeId}')">ดาวน์โหลด</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    const teacherList = document.getElementById('teacherServerLessonsList');
+    if (teacherList) {
+      if (store.length === 0) {
+        teacherList.innerHTML = `<div class="text-xs text-[#6b7280] py-3">ยังไม่มีบทเรียนบนเซิร์ฟเวอร์</div>`;
+      } else {
+        teacherList.innerHTML = store.map((item, idx) => {
+          const applied = window.srvApplyPdfFieldsToModule({ ...item }, item);
+          const badgeHtml = srvBuildPdfBadgeHtml(applied);
+          const safeId = escapePortalHtml(item.id || idx);
+          return `
+            <div class="border rounded p-2.5 flex items-center justify-between gap-2 bg-white">
+              <div>
+                <div class="font-semibold text-xs text-[#111827]">${escapePortalHtml(applied.title || applied.name || ('บทเรียน #' + (idx + 1)))}</div>
+                <div class="mt-1">${badgeHtml}</div>
+              </div>
+              <button type="button" class="px-2 py-1 text-xs font-semibold rounded bg-[#dc2626] text-white" onclick="deleteServerLessonById('${safeId}')">ลบ</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    renderLearnerDownloadedPackUI();
+  }
+
+  async function refreshServerLessonsList(forceRender = true) {
+    const store = getServerLessonsStore();
+    updateServerCountBadges(store.length);
+    if (forceRender) renderLearnerServerLessonsUI();
+    return store;
+  }
+
+  async function downloadServerLessonToLearner(lessonId) {
+    const store = getServerLessonsStore();
+    const found = store.find(item => String(item && item.id) === String(lessonId));
+    if (!found) {
+      notifyPortal('ไม่พบบทเรียนที่ต้องการดาวน์โหลด');
+      return null;
+    }
+    const normalized = window.srvApplyPdfFieldsToModule(
+      typeof window.cloneLessonModule === 'function' ? window.cloneLessonModule(found) : { ...found },
+      found
+    );
+    const current = getPortalLessonModules().slice();
+    const existingIdx = current.findIndex(m => m && m.id === normalized.id);
+    if (existingIdx >= 0) current[existingIdx] = normalized;
+    else current.push(normalized);
+    setPortalLessonModules(current);
+    try {
+      if (typeof window.persistToLocalStorage === 'function') {
+        await Promise.resolve(window.persistToLocalStorage());
+      }
+    } catch (_) {}
+    renderLearnerServerLessonsUI();
+    notifyPortal('ดาวน์โหลดบทเรียนลงเครื่องเรียบร้อยแล้ว');
+    return normalized;
+  }
+
+  async function deleteServerLessonById(lessonId) {
+    const store = getServerLessonsStore();
+    const nextStore = store.filter(item => String(item && item.id) !== String(lessonId));
+    writeServerLessonsCache(nextStore);
+    renderLearnerServerLessonsUI();
+    notifyPortal('ลบบทเรียนออกจากรายการเรียบร้อยแล้ว');
+    return true;
+  }
+
+  async function uploadCurrentPackToServer() {
+    const mods = getPortalLessonModules();
+    if (!Array.isArray(mods) || mods.length === 0) {
+      notifyPortal('ไม่มีบทเรียนในชุดปัจจุบันสำหรับอัปโหลด');
+      return [];
+    }
+    const store = getServerLessonsStore().slice();
+    const preparedList = mods.map((m, idx) => {
+      const payload = srvPrepareUploadPayload(m, {
+        id: m.id || ('srv-mod-' + Date.now() + '-' + idx),
+        title: m.title || m.name || ('บทเรียนที่ ' + (idx + 1)),
+        uploadedAt: new Date().toISOString()
+      });
+      const existingIdx = store.findIndex(x => x && x.id === payload.id);
+      if (existingIdx >= 0) store[existingIdx] = payload;
+      else store.push(payload);
+      return payload;
+    });
+    writeServerLessonsCache(store);
+    renderLearnerServerLessonsUI();
+    notifyPortal('อัปโหลดบทเรียน (' + preparedList.length + ' รายการ) สำเร็จ');
+    return preparedList;
+  }
+
+  async function handleUploadExcelToServer(event) {
+    const input = event && event.target ? event.target : document.getElementById('serverExcelModalInput');
+    const files = input && input.files ? Array.from(input.files) : [];
+    if (files.length === 0) {
+      notifyPortal('กรุณาเลือกไฟล์ Excel ก่อนอัปโหลด');
+      return [];
+    }
+    const store = getServerLessonsStore().slice();
+    const uploadedItems = [];
+    for (const file of files) {
+      if (typeof window.parseModulesFromExcelArrayBuffer === 'function') {
+        const buf = await file.arrayBuffer();
+        const parsedMods = await window.parseModulesFromExcelArrayBuffer(buf, file.name);
+        (Array.isArray(parsedMods) ? parsedMods : []).forEach((m, idx) => {
+          const payload = srvPrepareUploadPayload(m, {
+            id: m.id || ('srv-xl-' + Date.now() + '-' + idx),
+            title: m.title || m.name || file.name.replace(/\.xlsx?$/i, ''),
+            sourceFile: file.name,
+            uploadedAt: new Date().toISOString()
+          });
+          store.push(payload);
+          uploadedItems.push(payload);
+        });
+      }
+    }
+    writeServerLessonsCache(store);
+    renderLearnerServerLessonsUI();
+    notifyPortal('อัปโหลดไฟล์ Excel (' + uploadedItems.length + ' บทเรียน) สำเร็จ');
+    return uploadedItems;
+  }
+
+  function openLearnerPortalPage() {
+    setActivePortalMode('learner');
+    const portal = document.getElementById('learnerPortalPage');
+    if (portal) {
+      portal.classList.remove('hidden');
+      portal.style.display = '';
+    }
+    const nameBadge = document.getElementById('learnerPortalNameBadge');
+    try {
+      if (nameBadge && typeof myLearnerName !== 'undefined' && myLearnerName) {
+        nameBadge.textContent = String(myLearnerName);
+      }
+    } catch (_) {}
+    refreshServerLessonsList(true);
+  }
+
+  function openLearnerPortalInNewTab() {
+    try {
+      window.open(window.location.href, '_blank', 'noopener,noreferrer');
+    } catch (_) {
+      openLearnerPortalPage();
+    }
+  }
+
+  function closeLearnerPortalToSetup() {
+    setActivePortalMode('browse');
+    const portal = document.getElementById('learnerPortalPage');
+    if (portal) portal.classList.add('hidden');
+  }
+
+  function openStudioInNewTab() {
+    try {
+      window.open(window.location.href, '_blank', 'noopener,noreferrer');
+    } catch (_) {}
+  }
+
+  function openServerLessonsManagerModal() {
+    const modal = document.getElementById('serverLessonsManagerModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = '';
+    }
+    refreshServerLessonsList(true);
+  }
+
+  function closeServerLessonsManagerModal() {
+    const modal = document.getElementById('serverLessonsManagerModal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function copyLearnerPortalLink() {
+    const url = window.location.href;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(url);
+        notifyPortal('คัดลอกลิงก์หน้าผู้เรียนแล้ว');
+        return true;
+      }
+    } catch (_) {}
+    notifyPortal('ลิงก์หน้าผู้เรียน: ' + url);
+    return false;
+  }
+
+  window.openLearnerPortalPage = openLearnerPortalPage;
+  window.openLearnerPortalInNewTab = openLearnerPortalInNewTab;
+  window.closeLearnerPortalToSetup = closeLearnerPortalToSetup;
+  window.openStudioInNewTab = openStudioInNewTab;
+  window.handleUploadExcelToServer = handleUploadExcelToServer;
+  window.openServerLessonsManagerModal = openServerLessonsManagerModal;
+  window.closeServerLessonsManagerModal = closeServerLessonsManagerModal;
+  window.refreshServerLessonsList = refreshServerLessonsList;
+  window.renderLearnerServerLessonsUI = renderLearnerServerLessonsUI;
+  window.downloadServerLessonToLearner = downloadServerLessonToLearner;
+  window.deleteServerLessonById = deleteServerLessonById;
+  window.uploadCurrentPackToServer = uploadCurrentPackToServer;
+  window.copyLearnerPortalLink = copyLearnerPortalLink;
   window.srvSaveLocalFallback = srvSaveLocalFallback;
   window.srvPrepareUploadPayload = srvPrepareUploadPayload;
+  window.srvCollectPdfWarnings = srvCollectPdfWarnings;
+  window.srvBuildPdfBadgeHtml = srvBuildPdfBadgeHtml;
 
-  if (typeof window.__APP_STATE__ !== "object" || window.__APP_STATE__ === null) {
+  if (typeof window.__APP_STATE__ !== 'object' || window.__APP_STATE__ === null) {
     window.__APP_STATE__ = {};
   }
   const prevGetAppState = window.__APP_STATE__.getPdfState;
   window.__APP_STATE__.getPdfState = function() {
-    const baseState = typeof prevGetAppState === "function" ? prevGetAppState() : {};
-    const mods = Array.isArray(window.lessonModules) ? window.lessonModules : [];
+    const baseState = typeof prevGetAppState === 'function' ? prevGetAppState() : {};
+    const mods = getPortalLessonModules();
     return {
       ...baseState,
       pdfMode: Boolean(window.pdfMode === true || mods.some(m => m && m.pdfMode === true)),
@@ -14795,55 +15562,44 @@ SEARCH:
     };
   };
 
-  const originalParser =
-    window.parseModulesFromExcelArrayBuffer;
+  function installWrappers() {
+    const originalParser = window.parseModulesFromExcelArrayBuffer;
+    if (typeof originalParser === 'function' && !originalParser.__serverPdfCompatibilityWrapped) {
+      const wrappedParser = async function(...args) {
+        const parsed = await originalParser.apply(this, args);
+        const modules = Array.isArray(parsed) ? parsed : [];
+        return modules.map(module => {
+          const target = module && typeof module === 'object' ? module : {};
+          return window.srvApplyPdfFieldsToModule(target, target);
+        });
+      };
+      wrappedParser.__serverPdfCompatibilityWrapped = true;
+      window.parseModulesFromExcelArrayBuffer = wrappedParser;
+    }
 
-  if (
-    typeof originalParser === "function" &&
-    !originalParser.__serverPdfCompatibilityWrapped
-  ) {
-    const wrappedParser = async function(...args) {
-      const parsed = await originalParser.apply(this, args);
-      const modules = Array.isArray(parsed)
-        ? parsed
-        : [];
-
-      return modules.map(module => {
-        const target = module && typeof module === "object"
-          ? module
-          : {};
-
-        return window.srvApplyPdfFieldsToModule(
-          target,
-          target
-        );
-      });
-    };
-
-    wrappedParser.__serverPdfCompatibilityWrapped = true;
-    window.parseModulesFromExcelArrayBuffer = wrappedParser;
+    const originalClone = window.cloneLessonModule;
+    if (typeof originalClone === 'function' && !originalClone.__serverPdfCompatibilityWrapped) {
+      const wrappedClone = function(...args) {
+        const cloned = originalClone.apply(this, args);
+        return window.srvApplyPdfFieldsToModule(cloned, cloned);
+      };
+      wrappedClone.__serverPdfCompatibilityWrapped = true;
+      window.cloneLessonModule = wrappedClone;
+    }
   }
 
-  const originalClone =
-    window.cloneLessonModule;
-
-  if (
-    typeof originalClone === "function" &&
-    !originalClone.__serverPdfCompatibilityWrapped
-  ) {
-    const wrappedClone = function(...args) {
-      const cloned = originalClone.apply(this, args);
-
-      return window.srvApplyPdfFieldsToModule(
-        cloned,
-        cloned
-      );
-    };
-
-    wrappedClone.__serverPdfCompatibilityWrapped = true;
-    window.cloneLessonModule = wrappedClone;
-  }
+  installWrappers();
+  refreshServerLessonsList(false);
+  document.addEventListener('DOMContentLoaded', () => {
+    installWrappers();
+    refreshServerLessonsList(false);
+  });
+  window.addEventListener('load', () => {
+    installWrappers();
+    refreshServerLessonsList(false);
+  });
 })();
+</script>
 <!-- [/BLOCK:35_JS_LEARNER_PORTAL_AND_SERVER_LESSONS] -->
 
 <!-- [BLOCK:37_JS_STD_BOOK_MODE] -->
