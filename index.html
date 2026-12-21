@@ -1717,11 +1717,11 @@
       </div>
 
       <!-- ช่วงที่ 1: คำศัพท์วนสะสมวงกลมเขียว -->
-      <div id="langStage1Container" class="bg-white/95 rounded-3xl p-4 sm:p-7 space-y-5 shadow-xs border border-[#dfd5c4] flex-1 flex flex-col justify-between">
+      <div id="langStage1Container" class="bg-white/95 rounded-3xl p-4 sm:p-7 space-y-5 shadow-xs border-2 border-[#dfd5c4] flex-1 flex flex-col justify-between transition-colors">
         <div class="space-y-4">
 
           <!-- แถบวงกลมสะสมสีเขียว & สถานะคิววน -->
-          <div class="p-3.5 bg-[#f5f1e8] rounded-2xl border border-[#ded5c5] flex flex-wrap items-center justify-between gap-3">
+          <div id="langStage1StreakBox" class="p-3.5 bg-[#f5f1e8] rounded-2xl border border-[#ded5c5] flex flex-wrap items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="text-[11px] font-black text-[#344622]">🎯 ความแม่นยำของคำศัพท์นี้ (ต้องถูกติดกันไม่มีผิดคั่น):</div>
               <div id="langStage1RuleHint" class="text-[11px] text-[#716556]">ถูกติดกันครบ 3 ครั้งเพื่อผ่านคำนี้ • วนทีละไม่เกิน 4 คำ</div>
@@ -1733,23 +1733,20 @@
           </div>
 
           <!-- โจทย์คำศัพท์ -->
-          <div class="p-5 sm:p-7 bg-[#fbf9f4] rounded-3xl border border-[#ded5c5] text-center space-y-2">
-            <div class="text-xs font-black text-[#606c38] uppercase tracking-wider">คำศัพท์นี้แปลว่าอะไร?</div>
+          <div id="langStage1WordCard" class="p-5 sm:p-7 bg-[#fbf9f4] rounded-3xl border border-[#ded5c5] text-center space-y-2 transition-colors">
+            <div id="langStage1PromptLabel" class="text-xs font-black text-[#606c38] uppercase tracking-wider">คำศัพท์นี้แปลว่าอะไร?</div>
             <div id="langStage1WordText" class="text-2xl sm:text-4xl font-black text-[#283618] break-words leading-snug">word</div>
           </div>
 
-          <!-- ช้อยส์ 4 ตัวเลือก (สุ่มคำแปลจากคำอื่นในชุด) -->
-          <div id="langStage1ChoicesContainer" class="grid grid-cols-1 gap-2.5 w-full"></div>
-
-          <!-- เฉลย: คำอ่าน + ปุ่มฟังเสียง + คำแปล + ประโยคตัวอย่างพร้อมฟังเสียง -->
-          <div id="langStage1FeedbackArea" class="hidden mt-3 p-4 sm:p-5 rounded-3xl border space-y-4">
+          <!-- เฉลย / อ่านแล้วจำ (อยู่ใต้คำในโจทย์ทันที เพื่อลดการย้ายสายตา): คำอ่าน + ปุ่มฟังเสียง + คำแปล + ประโยคตัวอย่างใต้คำแปล -->
+          <div id="langStage1FeedbackArea" class="hidden mt-1 p-4 sm:p-5 rounded-3xl border-2 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div id="langStage1FeedbackTitle" class="font-black text-sm sm:text-base"></div>
               <span id="langStage1StreakFeedbackBadge" class="text-xs font-black px-2.5 py-1 rounded-lg bg-white/90 border border-[#ded5c5]"></span>
             </div>
 
             <!-- การ์ดคำศัพท์ + คำอ่าน + ฟังเสียง + คำแปล -->
-            <div class="p-4 bg-white rounded-2xl border border-[#ded5c5] space-y-2.5 shadow-2xs">
+            <div id="langStage1FeedbackCard" class="p-4 bg-white rounded-2xl border border-[#ded5c5] space-y-2.5 shadow-2xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div id="langStage1FeedbackWord" class="text-lg sm:text-xl font-black text-[#283618]"></div>
@@ -1757,19 +1754,19 @@
                     คำอ่าน: <span id="langStage1Reading" class="font-black text-[#874404]">-</span>
                   </div>
                 </div>
-                <button type="button" onclick="playLangStage1WordAudio()"
+                <button type="button" id="langStage1WordAudioBtn" onclick="playLangStage1WordAudio()"
                         class="bg-[#bc6c25] hover:bg-[#9c581e] text-[#fefae0] font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0">
                   <span>🔊</span><span>ฟังเสียงคำศัพท์</span>
                 </button>
               </div>
-              <div class="pt-2 border-t border-[#eee8dc] text-sm sm:text-base font-bold text-[#2c4731]">
+              <div id="langStage1MeaningBox" class="pt-2 border-t border-[#eee8dc] text-sm sm:text-base font-bold text-[#2c4731]">
                 คำแปล: <span id="langStage1Meaning" class="font-black text-[#283618]">-</span>
               </div>
             </div>
 
-            <!-- ประโยคตัวอย่าง -->
+            <!-- ประโยคตัวอย่าง (อยู่ใต้คำแปลอีกที) -->
             <div id="langStage1ExamplesSection" class="space-y-2">
-              <div class="text-xs font-black text-[#344622]">💬 ประโยคตัวอย่างการใช้งาน:</div>
+              <div id="langStage1ExamplesLabel" class="text-xs font-black text-[#344622]">💬 ประโยคตัวอย่างการใช้งาน:</div>
               <div id="langStage1ExamplesList" class="space-y-2.5"></div>
             </div>
 
@@ -1778,6 +1775,9 @@
               ข้อต่อไป ➔
             </button>
           </div>
+
+          <!-- ช้อยส์ 4 ตัวเลือก (ดันไว้ล่างสุด เผยแพร่ใต้ส่วนเฉลย) -->
+          <div id="langStage1ChoicesContainer" class="grid grid-cols-1 gap-2.5 w-full pt-1"></div>
 
         </div>
       </div>
@@ -14387,7 +14387,7 @@ SEARCH:
     })();
 
     // =========================================================================
-    // [เฟส 2] โหมดติวภาษา (RUNTIME ENGINE: ช่วง 1 วนคำศัพท์ + ช่วง 2 ปิดคำ+เสียง + ช่วง 3 + มอนิเตอร์)
+    // [เฟส 2] โหมดติวภาษา (RUNTIME ENGINE: อ่านแล้วจำครั้งแรก + เฉลยใต้โจทย์ + เสียง TTS + ช่วง 2/3)
     // =========================================================================
     let langRuntime = {
       active: false,
@@ -14400,6 +14400,7 @@ SEARCH:
       completedVocabCount: 0,
       currentChoices: [],
       currentCorrectIndex: 0,
+      isPreviewMode: false,
       answered: false,
       isCorrect: false,
       readings: [],
@@ -14408,6 +14409,17 @@ SEARCH:
       stage2AudioTimer: null,
       stage2ProgressInterval: null
     };
+
+    window.__activeLangUtterance = null;
+    window.__langTtsSpeakTimer = null;
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+      try {
+        window.speechSynthesis.addEventListener('voiceschanged', () => {
+          try { window.speechSynthesis.getVoices(); } catch (_) {}
+        });
+      } catch (_) {}
+    }
 
     function escapeLangHtml(str) {
       return String(str ?? '')
@@ -14434,39 +14446,134 @@ SEARCH:
       return "en-US";
     }
 
-    function speakLangTutorText(text, forceTargetLang = false) {
-      const clean = String(text || "").trim();
-      if (!clean) return;
-      if (!('speechSynthesis' in window)) {
-        showToast("⚠️ เบราว์เซอร์นี้ไม่รองรับการอ่านเสียงออกเสียง");
-        return;
-      }
+    function selectBestLocalSpeechVoice(useLang) {
+      if (!('speechSynthesis' in window)) return null;
       try {
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (voices.length === 0) return null;
+        const targetLower = String(useLang || "en-US").toLowerCase();
+        const prefix = targetLower.slice(0, 2);
 
-        const utter = new SpeechSynthesisUtterance(clean);
-        const cfgLang = langRuntime.settings?.speechLang || "auto";
-        const useLang = forceTargetLang && cfgLang !== "auto"
-          ? cfgLang
-          : detectLangTtsLocale(clean, cfgLang);
-        const rate = parseFloat(langRuntime.settings?.speechRate) || 0.9;
+        const localExact = voices.find(v => v.localService && v.lang && v.lang.toLowerCase() === targetLower);
+        if (localExact) return localExact;
 
+        const localPrefix = voices.find(v => v.localService && v.lang && v.lang.toLowerCase().startsWith(prefix));
+        if (localPrefix) return localPrefix;
+
+        const anyExact = voices.find(v => v.lang && v.lang.toLowerCase() === targetLower);
+        if (anyExact) return anyExact;
+
+        const anyPrefix = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+        return anyPrefix || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeCancelLangSpeechIfBusy() {
+      if (!('speechSynthesis' in window)) return false;
+      const synth = window.speechSynthesis;
+      if (window.__langTtsSpeakTimer) {
+        clearTimeout(window.__langTtsSpeakTimer);
+        window.__langTtsSpeakTimer = null;
+      }
+      if (synth.speaking || synth.pending) {
+        try { synth.cancel(); } catch (_) {}
+        return true;
+      }
+      return false;
+    }
+
+    function queueUtteranceSafely(cleanText, useLang, rate, hooks = {}) {
+      if (!('speechSynthesis' in window)) return;
+      const synth = window.speechSynthesis;
+      if (synth.paused) {
+        try { synth.resume(); } catch (_) {}
+      }
+
+      const wasBusy = safeCancelLangSpeechIfBusy();
+
+      const dispatchSpeak = (allowVoiceObj) => {
+        const utter = new SpeechSynthesisUtterance(cleanText);
         utter.lang = useLang;
         utter.rate = Math.max(0.5, Math.min(1.8, rate));
         utter.pitch = 1.0;
         utter.volume = 1.0;
 
-        const voices = window.speechSynthesis.getVoices() || [];
-        const prefix = useLang.slice(0, 2).toLowerCase();
-        const exactVoice = voices.find(v => v.lang && v.lang.toLowerCase() === useLang.toLowerCase());
-        const prefixVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
-        if (exactVoice || prefixVoice) utter.voice = exactVoice || prefixVoice;
+        if (allowVoiceObj) {
+          const matched = selectBestLocalSpeechVoice(useLang);
+          if (matched) utter.voice = matched;
+        }
 
-        window.speechSynthesis.speak(utter);
-      } catch (err) {
-        console.warn("Language TTS error:", err);
+        if (typeof hooks.onend === 'function') {
+          utter.onend = hooks.onend;
+        }
+
+        utter.onerror = (ev) => {
+          const errType = ev && ev.error ? String(ev.error).toLowerCase() : "";
+          if (errType === "canceled" || errType === "interrupted") return;
+          if (allowVoiceObj && utter.voice) {
+            // Fallback ลองพูดใหม่โดยไม่ผูก utter.voice (ใช้ utter.lang อย่างเดียว)
+            try {
+              if (synth.paused) synth.resume();
+              const fallbackUtter = new SpeechSynthesisUtterance(cleanText);
+              fallbackUtter.lang = useLang;
+              fallbackUtter.rate = utter.rate;
+              fallbackUtter.pitch = 1.0;
+              fallbackUtter.volume = 1.0;
+              if (typeof hooks.onend === 'function') fallbackUtter.onend = hooks.onend;
+              fallbackUtter.onerror = () => {
+                if (typeof hooks.onErrorFinal === 'function') hooks.onErrorFinal();
+              };
+              window.__activeLangUtterance = fallbackUtter;
+              synth.speak(fallbackUtter);
+              return;
+            } catch (_) {}
+          }
+          if (typeof hooks.onErrorFinal === 'function') hooks.onErrorFinal();
+        };
+
+        window.__activeLangUtterance = utter;
+        try {
+          if (synth.paused) synth.resume();
+          synth.speak(utter);
+        } catch (err) {
+          console.warn("Speech speak error:", err);
+          if (typeof hooks.onErrorFinal === 'function') hooks.onErrorFinal();
+        }
+      };
+
+      if (wasBusy) {
+        // หน่วงเล็กน้อยหลัง cancel() ป้องกัน Chrome/Safari ยกเลิกเสียงใหม่ที่เพิ่งสั่งพูด
+        window.__langTtsSpeakTimer = setTimeout(() => {
+          window.__langTtsSpeakTimer = null;
+          dispatchSpeak(true);
+        }, 60);
+      } else {
+        // สั่งพูดทันทีใน tick เดียวกันเพื่อรักษา User Gesture บน iOS/iPadOS
+        dispatchSpeak(true);
       }
+    }
+
+    function speakLangTutorText(text, forceTargetLang = false) {
+      const clean = String(text || "").replace(/\{\{|\}\}/g, '').trim();
+      if (!clean) return;
+      if (!('speechSynthesis' in window)) {
+        showToast("⚠️ เบราว์เซอร์นี้ไม่รองรับการอ่านเสียงออกเสียง");
+        return;
+      }
+
+      const cfgLang = langRuntime.settings?.speechLang || "auto";
+      const useLang = forceTargetLang && cfgLang !== "auto"
+        ? cfgLang
+        : detectLangTtsLocale(clean, cfgLang);
+      const rate = parseFloat(langRuntime.settings?.speechRate) || 0.9;
+
+      queueUtteranceSafely(clean, useLang, rate, {
+        onErrorFinal: () => {
+          showToast("⚠️ ไม่สามารถเล่นเสียงได้ กรุณาตรวจสอบระดับเสียงหรือเสียงพูดของอุปกรณ์");
+        }
+      });
     }
 
     function clearLangStage2Timers() {
@@ -14533,10 +14640,7 @@ SEARCH:
       if (typeof idx === 'number') activeModuleIndex = idx;
       activeExamModule = mod;
       clearLangStage2Timers();
-
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-      }
+      safeCancelLangSpeechIfBusy();
 
       const settings = {
         topic: langData.settings?.topic || mod.title || "บทเรียนติวภาษา",
@@ -14557,6 +14661,7 @@ SEARCH:
         meaning: String(v.meaning || "").trim(),
         lang: v.lang || "",
         examples: Array.isArray(v.examples) ? JSON.parse(JSON.stringify(v.examples)) : [],
+        hasPreviewed: false,
         streak: 0,
         wrongCount: 0,
         graduated: false
@@ -14607,6 +14712,7 @@ SEARCH:
         completedVocabCount: 0,
         currentChoices: [],
         currentCorrectIndex: 0,
+        isPreviewMode: false,
         answered: false,
         isCorrect: false,
         readings,
@@ -14708,6 +14814,92 @@ SEARCH:
       container.innerHTML = html;
     }
 
+    function populateLangStage1FeedbackContent(current, themeMode) {
+      // themeMode: 'preview' (ขาวล้วน ไม่เขียวไม่แดง) | 'correct' (เขียว) | 'wrong' (แดง)
+      const isPreview = themeMode === 'preview';
+      const isCorrect = themeMode === 'correct';
+
+      document.getElementById('langStage1FeedbackWord').innerHTML = renderMathHtml(current.word);
+      document.getElementById('langStage1Reading').innerHTML = renderMathHtml(current.reading || "-");
+      document.getElementById('langStage1Meaning').innerHTML = renderMathHtml(current.meaning);
+
+      const wordCardEl = document.getElementById('langStage1FeedbackCard');
+      const meaningBoxEl = document.getElementById('langStage1MeaningBox');
+      const wordAudioBtn = document.getElementById('langStage1WordAudioBtn');
+      const examplesLabelEl = document.getElementById('langStage1ExamplesLabel');
+
+      if (wordCardEl) {
+        wordCardEl.className = isPreview
+          ? "p-4 bg-white rounded-2xl border border-[#d6d3cd] space-y-2.5 shadow-2xs"
+          : (isCorrect
+              ? "p-4 bg-white rounded-2xl border border-emerald-300 space-y-2.5 shadow-2xs"
+              : "p-4 bg-white rounded-2xl border border-red-300 space-y-2.5 shadow-2xs");
+      }
+
+      if (meaningBoxEl) {
+        meaningBoxEl.className = isPreview
+          ? "pt-2 border-t border-[#e5e2dc] text-sm sm:text-base font-bold text-[#2c2824]"
+          : "pt-2 border-t border-[#eee8dc] text-sm sm:text-base font-bold text-[#2c4731]";
+      }
+
+      if (wordAudioBtn) {
+        wordAudioBtn.className = isPreview
+          ? "bg-white hover:bg-[#f4f3ef] text-[#2b2621] border-2 border-[#3e3832] font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs transition active:scale-95 flex items-center gap-1.5 shrink-0"
+          : "bg-[#bc6c25] hover:bg-[#9c581e] text-[#fefae0] font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0";
+      }
+
+      if (examplesLabelEl) {
+        examplesLabelEl.className = isPreview
+          ? "text-xs font-black text-[#4b443c]"
+          : "text-xs font-black text-[#344622]";
+      }
+
+      const maxExamples = langRuntime.settings.exampleCount || 2;
+      const examplesToShow = (current.examples || []).slice(0, maxExamples);
+      const exSection = document.getElementById('langStage1ExamplesSection');
+      const exListEl = document.getElementById('langStage1ExamplesList');
+
+      if (examplesToShow.length > 0) {
+        exSection.classList.remove('hidden');
+        exListEl.innerHTML = examplesToShow.map((ex, eIdx) => {
+          const exCardCls = isPreview
+            ? "p-3.5 bg-white rounded-2xl border border-[#d6d3cd] space-y-1.5 shadow-2xs"
+            : "p-3.5 bg-white rounded-2xl border border-[#ded5c5] space-y-1.5 shadow-2xs";
+          const exBadgeCls = isPreview
+            ? "text-[10px] font-black text-[#4b443c] bg-[#f4f3ef] border border-[#d6d3cd] px-2 py-0.5 rounded"
+            : "text-[10px] font-black text-[#606c38] bg-[#eef2e6] px-2 py-0.5 rounded";
+          const exBtnCls = isPreview
+            ? "bg-white hover:bg-[#f4f3ef] text-[#2b2621] border border-[#3e3832] font-black px-3 py-2 rounded-xl text-xs shadow-2xs transition active:scale-95 shrink-0 flex items-center gap-1"
+            : "bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-3 py-2 rounded-xl text-xs shadow-xs transition active:scale-95 shrink-0 flex items-center gap-1";
+          const exReadCls = isPreview
+            ? "text-xs text-[#554e46] font-bold"
+            : "text-xs text-[#7a4c26] font-bold";
+          const exMeanCls = isPreview
+            ? "text-xs text-[#2b2621] font-bold"
+            : "text-xs text-[#2c4731] font-bold";
+
+          return `
+            <div class="${exCardCls}">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="space-y-1 flex-1 min-w-0">
+                  <span class="${exBadgeCls}">ตัวอย่างที่ ${eIdx + 1}</span>
+                  <div class="text-sm sm:text-base font-bold text-[#2b2621] break-words">${renderMathHtml(ex.sentence)}</div>
+                </div>
+                <button type="button" onclick="playLangStage1ExampleAudio(${eIdx})" class="${exBtnCls}">
+                  <span>🔊</span><span>ฟังเสียง</span>
+                </button>
+              </div>
+              ${ex.reading ? `<div class="${exReadCls}">คำอ่าน: <span class="font-semibold">${renderMathHtml(ex.reading)}</span></div>` : ''}
+              ${ex.meaning ? `<div class="${exMeanCls}">คำแปล: <span class="font-semibold">${renderMathHtml(ex.meaning)}</span></div>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        exSection.classList.add('hidden');
+        exListEl.innerHTML = "";
+      }
+    }
+
     function renderLangStage1Question() {
       if (!langRuntime.activeWindow || langRuntime.activeWindow.length === 0) {
         if (learnerModesState.round1) learnerModesState.round1.status = "completed";
@@ -14724,15 +14916,28 @@ SEARCH:
 
       document.getElementById('langStage1Container')?.classList.remove('hidden');
       document.getElementById('langStage2Container')?.classList.add('hidden');
-      document.getElementById('langStage1FeedbackArea')?.classList.add('hidden');
 
       const current = langRuntime.activeWindow[0];
       const totalWords = langRuntime.vocabPool.length;
       const streakTarget = langRuntime.settings.streakTarget || 3;
       const windowSize = langRuntime.settings.windowSize || 4;
 
-      document.getElementById('langPortalStageBadge').innerText = "🗣️ ช่วงที่ 1: ฝึกจำคำศัพท์";
-      document.getElementById('langPortalStageBadge').className = "bg-[#e6ede1] text-[#2c4731] text-[11px] sm:text-xs font-black px-2.5 py-1 rounded-lg border border-[#c4d6bc]";
+      const stage1Container = document.getElementById('langStage1Container');
+      const streakBox = document.getElementById('langStage1StreakBox');
+      const wordCard = document.getElementById('langStage1WordCard');
+      const promptLabel = document.getElementById('langStage1PromptLabel');
+      const fbArea = document.getElementById('langStage1FeedbackArea');
+      const fbTitle = document.getElementById('langStage1FeedbackTitle');
+      const fbBadge = document.getElementById('langStage1StreakFeedbackBadge');
+      const nextBtn = document.getElementById('langStage1NextBtn');
+      const choicesEl = document.getElementById('langStage1ChoicesContainer');
+
+      document.getElementById('langPortalStageBadge').innerText = current.hasPreviewed
+        ? "🗣️ ช่วงที่ 1: ฝึกจำคำศัพท์"
+        : "📖 ช่วงที่ 1: อ่านแล้วจำ (พบคำใหม่)";
+      document.getElementById('langPortalStageBadge').className = current.hasPreviewed
+        ? "bg-[#e6ede1] text-[#2c4731] text-[11px] sm:text-xs font-black px-2.5 py-1 rounded-lg border border-[#c4d6bc]"
+        : "bg-white text-[#3e3832] text-[11px] sm:text-xs font-black px-2.5 py-1 rounded-lg border border-[#cfc9be]";
       document.getElementById('langPortalCounterBadge').innerText = `ผ่าน ${langRuntime.completedVocabCount} / ${totalWords} คำ`;
       document.getElementById('langPortalSubBadge').innerText = `(กำลังวน ${langRuntime.activeWindow.length} คำ • รอเติม ${langRuntime.waitingPool.length} คำ)`;
 
@@ -14745,25 +14950,93 @@ SEARCH:
       renderLangStreakCircles(current.streak || 0, streakTarget);
       document.getElementById('langStage1WordText').innerHTML = renderMathHtml(current.word);
 
-      const { choices, correctIndex } = buildStage1ChoicesForWord(current, langRuntime.vocabPool);
-      langRuntime.currentChoices = choices;
-      langRuntime.currentCorrectIndex = correctIndex;
+      if (!current.hasPreviewed) {
+        // กฎพบคำศัพท์ครั้งแรก: โหมด "อ่านแล้วจำ" โทนสีขาว (ไม่เขียวไม่แดง) ไม่มีช้อยส์ และถอยไป 1 คิวเมื่อกดผ่าน
+        langRuntime.isPreviewMode = true;
+        langRuntime.currentChoices = [];
+        langRuntime.currentCorrectIndex = 0;
 
-      const choicesEl = document.getElementById('langStage1ChoicesContainer');
-      choicesEl.innerHTML = "";
-      const labels = ["ก", "ข", "ค", "ง"];
-      choices.forEach((choiceTxt, idx) => {
-        const btn = document.createElement('button');
-        btn.type = "button";
-        btn.id = `lang-s1-choice-${idx}`;
-        btn.className = "w-full text-left p-4 bg-white hover:bg-[#faf6ee] border-2 border-[#ded5c5] hover:border-[#cb9966] rounded-2xl font-medium text-[#353028] flex items-center gap-3 text-sm sm:text-base shadow-2xs transition";
-        btn.innerHTML = `
-          <span class="w-8 h-8 flex items-center justify-center rounded-xl bg-[#f0ebd8] text-[#5c5042] font-bold text-xs shrink-0 border border-[#ded5c5]">${labels[idx]}</span>
-          <span class="break-words w-full">${renderMathHtml(choiceTxt)}</span>
-        `;
-        btn.onclick = () => handleLangStage1ChoiceSelect(idx, btn);
-        choicesEl.appendChild(btn);
-      });
+        if (stage1Container) {
+          stage1Container.className = "bg-white rounded-3xl p-4 sm:p-7 space-y-5 shadow-xs border-2 border-[#d6d3cd] flex-1 flex flex-col justify-between transition-colors";
+        }
+        if (streakBox) {
+          streakBox.className = "p-3.5 bg-white rounded-2xl border border-[#e2dfd9] flex flex-wrap items-center justify-between gap-3";
+        }
+        if (wordCard) {
+          wordCard.className = "p-5 sm:p-7 bg-white rounded-3xl border-2 border-[#e2dfd9] text-center space-y-2 transition-colors";
+        }
+        if (promptLabel) {
+          promptLabel.innerText = "📖 อ่านแล้วจำ (พบคำศัพท์ใหม่ครั้งแรก)";
+          promptLabel.className = "text-xs font-black text-[#4b443c] uppercase tracking-wider";
+        }
+
+        if (choicesEl) {
+          choicesEl.innerHTML = "";
+          choicesEl.classList.add('hidden');
+        }
+
+        if (fbArea) {
+          fbArea.classList.remove('hidden');
+          fbArea.className = "mt-1 p-4 sm:p-5 rounded-3xl border-2 border-[#d6d3cd] bg-white space-y-4 shadow-2xs";
+        }
+        if (fbTitle) {
+          fbTitle.innerHTML = `<span class="text-[#2b2621]">📖 อ่านแล้วจำ — ดูคำศัพท์ คำแปล และกดฟังเสียงได้เลย</span>`;
+        }
+        if (fbBadge) {
+          fbBadge.innerText = `🤍 อ่านแล้วจำ • ยังไม่เริ่มนับคะแนน`;
+          fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-white text-[#4b443c] border border-[#d6d3cd]";
+        }
+
+        populateLangStage1FeedbackContent(current, 'preview');
+
+        if (nextBtn) {
+          nextBtn.innerText = "อ่านแล้วจำ • กดผ่านไปคำต่อไป (ถอย 1 คิว) ➔";
+          nextBtn.className = "w-full bg-white hover:bg-[#f5f3ee] text-[#2b2621] border-2 border-[#3e3832] font-black py-3.5 rounded-2xl text-sm sm:text-base shadow-xs transition active:scale-99";
+        }
+      } else {
+        // โหมดคำถามปกติ (พบซ้ำหลังผ่าน "อ่านแล้วจำ" แล้ว): ซ่อนเฉลยใต้โจทย์ และวางช้อยส์ 4 ตัวเลือกไว้ด้านล่างสุด
+        langRuntime.isPreviewMode = false;
+
+        if (stage1Container) {
+          stage1Container.className = "bg-white/95 rounded-3xl p-4 sm:p-7 space-y-5 shadow-xs border-2 border-[#dfd5c4] flex-1 flex flex-col justify-between transition-colors";
+        }
+        if (streakBox) {
+          streakBox.className = "p-3.5 bg-[#f5f1e8] rounded-2xl border border-[#ded5c5] flex flex-wrap items-center justify-between gap-3";
+        }
+        if (wordCard) {
+          wordCard.className = "p-5 sm:p-7 bg-[#fbf9f4] rounded-3xl border border-[#ded5c5] text-center space-y-2 transition-colors";
+        }
+        if (promptLabel) {
+          promptLabel.innerText = "คำศัพท์นี้แปลว่าอะไร?";
+          promptLabel.className = "text-xs font-black text-[#606c38] uppercase tracking-wider";
+        }
+
+        if (fbArea) {
+          fbArea.classList.add('hidden');
+        }
+
+        const { choices, correctIndex } = buildStage1ChoicesForWord(current, langRuntime.vocabPool);
+        langRuntime.currentChoices = choices;
+        langRuntime.currentCorrectIndex = correctIndex;
+
+        if (choicesEl) {
+          choicesEl.classList.remove('hidden');
+          choicesEl.innerHTML = "";
+          const labels = ["ก", "ข", "ค", "ง"];
+          choices.forEach((choiceTxt, idx) => {
+            const btn = document.createElement('button');
+            btn.type = "button";
+            btn.id = `lang-s1-choice-${idx}`;
+            btn.className = "w-full text-left p-4 bg-white hover:bg-[#faf6ee] border-2 border-[#ded5c5] hover:border-[#cb9966] rounded-2xl font-medium text-[#353028] flex items-center gap-3 text-sm sm:text-base shadow-2xs transition";
+            btn.innerHTML = `
+              <span class="w-8 h-8 flex items-center justify-center rounded-xl bg-[#f0ebd8] text-[#5c5042] font-bold text-xs shrink-0 border border-[#ded5c5]">${labels[idx]}</span>
+              <span class="break-words w-full">${renderMathHtml(choiceTxt)}</span>
+            `;
+            btn.onclick = () => handleLangStage1ChoiceSelect(idx, btn);
+            choicesEl.appendChild(btn);
+          });
+        }
+      }
 
       if (learnerModesState.round1) {
         learnerModesState.round1.current = current.id;
@@ -14779,8 +15052,21 @@ SEARCH:
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function passLangStage1Preview() {
+      if (!langRuntime.isPreviewMode || langRuntime.activeWindow.length === 0) return;
+      safeCancelLangSpeechIfBusy();
+
+      const current = langRuntime.activeWindow.shift();
+      current.hasPreviewed = true;
+      const insertIdx = Math.min(1, langRuntime.activeWindow.length);
+      langRuntime.activeWindow.splice(insertIdx, 0, current);
+
+      renderLangStage1Question();
+      saveActiveSessionSnapshot();
+    }
+
     function handleLangStage1ChoiceSelect(selectedIdx, btnEl) {
-      if (langRuntime.answered || langRuntime.activeWindow.length === 0) return;
+      if (langRuntime.isPreviewMode || langRuntime.answered || langRuntime.activeWindow.length === 0) return;
       langRuntime.answered = true;
 
       const current = langRuntime.activeWindow[0];
@@ -14797,7 +15083,7 @@ SEARCH:
       if (!isCorrect) {
         const correctBtn = document.getElementById(`lang-s1-choice-${langRuntime.currentCorrectIndex}`);
         if (correctBtn) {
-          correctBtn.classList.add('border-[#606c38]', 'bg-[#eef2e6]');
+          correctBtn.classList.add('border-emerald-600', 'bg-emerald-50');
         }
       }
 
@@ -14818,70 +15104,57 @@ SEARCH:
 
       renderLangStreakCircles(current.streak, streakTarget);
 
-      // แสดงเฉลย: คำอ่าน + ฟังเสียงคำศัพท์ + คำแปล + ประโยคตัวอย่าง (ตามจำนวนที่ตั้งค่า)
+      // ปรับธีมทั้งกรอบและกล่องเฉลยใต้คำในโจทย์: ถูก = ธีมสีเขียว / ผิด = ธีมสีแดง (ช้อยส์อยู่ล่างสุด)
+      const stage1Container = document.getElementById('langStage1Container');
+      const wordCard = document.getElementById('langStage1WordCard');
       const fbArea = document.getElementById('langStage1FeedbackArea');
       const fbTitle = document.getElementById('langStage1FeedbackTitle');
       const fbBadge = document.getElementById('langStage1StreakFeedbackBadge');
+      const nextBtn = document.getElementById('langStage1NextBtn');
 
       fbArea.classList.remove('hidden');
       if (isCorrect) {
-        fbArea.className = "mt-3 p-4 sm:p-5 rounded-3xl border-2 border-[#a3b18a] bg-[#eef2e6] space-y-4";
-        fbTitle.innerHTML = `<span class="text-[#283618]">✅ ถูกต้องยอดเยี่ยม!</span>`;
+        if (stage1Container) {
+          stage1Container.className = "bg-emerald-50/85 rounded-3xl p-4 sm:p-7 space-y-5 shadow-md border-4 border-emerald-600 flex-1 flex flex-col justify-between transition-colors";
+        }
+        if (wordCard) {
+          wordCard.className = "p-5 sm:p-7 bg-white rounded-3xl border-2 border-emerald-500 text-center space-y-2 transition-colors shadow-2xs";
+        }
+        fbArea.className = "mt-1 p-4 sm:p-5 rounded-3xl border-2 border-emerald-600 bg-[#eef2e6] space-y-4 shadow-xs";
+        fbTitle.innerHTML = `<span class="text-emerald-900">✅ ถูกต้องยอดเยี่ยม!</span>`;
         if (current.streak >= streakTarget) {
           fbBadge.innerText = `🎉 ครบ ${streakTarget}/${streakTarget} ครั้ง — ผ่านคำนี้แล้ว!`;
-          fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-[#283618] text-[#fefae0]";
+          fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-700 text-white";
         } else if (current.streak === 1) {
           fbBadge.innerText = `🟢 สะสม 1/${streakTarget} (เลื่อนไปคิวถัดไปอันดับ 2)`;
-          fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-white text-[#283618] border border-[#a3b18a]";
+          fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-white text-emerald-800 border border-emerald-500";
         } else {
           fbBadge.innerText = `🟢 สะสม ${current.streak}/${streakTarget} (นำไปต่อท้ายคิววน)`;
-          fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-white text-[#283618] border border-[#a3b18a]";
+          fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-white text-emerald-800 border border-emerald-500";
         }
       } else {
-        fbArea.className = "mt-3 p-4 sm:p-5 rounded-3xl border-2 border-[#e8c2ba] bg-[#fdf4f2] space-y-4";
-        fbTitle.innerHTML = `<span class="text-[#8c3a27]">❌ ยังไม่ถูกต้อง (รีเซ็ตวงกลมเป็น 0 และเลื่อนไปอันดับ 2)</span>`;
-        fbBadge.innerText = `⚪ รีเซ็ต 0/${streakTarget}`;
-        fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-white text-[#8c3a27] border border-[#e8c2ba]";
+        if (stage1Container) {
+          stage1Container.className = "bg-red-50/85 rounded-3xl p-4 sm:p-7 space-y-5 shadow-md border-4 border-red-500 flex-1 flex flex-col justify-between transition-colors";
+        }
+        if (wordCard) {
+          wordCard.className = "p-5 sm:p-7 bg-white rounded-3xl border-2 border-red-400 text-center space-y-2 transition-colors shadow-2xs";
+        }
+        fbArea.className = "mt-1 p-4 sm:p-5 rounded-3xl border-2 border-red-500 bg-[#fdf2ef] space-y-4 shadow-xs";
+        fbTitle.innerHTML = `<span class="text-red-800">❌ ยังไม่ถูกต้อง (รีเซ็ตวงกลมเป็น 0 และเลื่อนไปอันดับ 2)</span>`;
+        fbBadge.innerText = `🔴 รีเซ็ต 0/${streakTarget}`;
+        fbBadge.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-white text-red-800 border border-red-400";
       }
 
-      document.getElementById('langStage1FeedbackWord').innerHTML = renderMathHtml(current.word);
-      document.getElementById('langStage1Reading').innerHTML = renderMathHtml(current.reading || "-");
-      document.getElementById('langStage1Meaning').innerHTML = renderMathHtml(current.meaning);
+      populateLangStage1FeedbackContent(current, isCorrect ? 'correct' : 'wrong');
 
-      const maxExamples = langRuntime.settings.exampleCount || 2;
-      const examplesToShow = (current.examples || []).slice(0, maxExamples);
-      const exSection = document.getElementById('langStage1ExamplesSection');
-      const exListEl = document.getElementById('langStage1ExamplesList');
-
-      if (examplesToShow.length > 0) {
-        exSection.classList.remove('hidden');
-        exListEl.innerHTML = examplesToShow.map((ex, eIdx) => `
-          <div class="p-3.5 bg-white rounded-2xl border border-[#ded5c5] space-y-1.5 shadow-2xs">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div class="space-y-1 flex-1 min-w-0">
-                <span class="text-[10px] font-black text-[#606c38] bg-[#eef2e6] px-2 py-0.5 rounded">ตัวอย่างที่ ${eIdx + 1}</span>
-                <div class="text-sm sm:text-base font-bold text-[#283618] break-words">${renderMathHtml(ex.sentence)}</div>
-              </div>
-              <button type="button" onclick="playLangStage1ExampleAudio(${eIdx})"
-                      class="bg-[#606c38] hover:bg-[#4d572d] text-[#fefae0] font-black px-3 py-2 rounded-xl text-xs shadow-xs transition active:scale-95 shrink-0 flex items-center gap-1">
-                <span>🔊</span><span>ฟังเสียง</span>
-              </button>
-            </div>
-            ${ex.reading ? `<div class="text-xs text-[#7a4c26] font-bold">คำอ่าน: <span class="font-semibold">${renderMathHtml(ex.reading)}</span></div>` : ''}
-            ${ex.meaning ? `<div class="text-xs text-[#2c4731] font-bold">คำแปล: <span class="font-semibold">${renderMathHtml(ex.meaning)}</span></div>` : ''}
-          </div>
-        `).join('');
-      } else {
-        exSection.classList.add('hidden');
-        exListEl.innerHTML = "";
-      }
-
-      const nextBtn = document.getElementById('langStage1NextBtn');
       const willGraduateLast = isCorrect && current.streak >= streakTarget && langRuntime.activeWindow.length === 1 && langRuntime.waitingPool.length === 0;
       if (nextBtn) {
         nextBtn.innerText = willGraduateLast
           ? "✅ ผ่านคำศัพท์ครบทุกคำแล้ว! ไปช่วงที่ 2 ➔"
           : "คำต่อไป ➔";
+        nextBtn.className = isCorrect
+          ? "w-full bg-emerald-700 hover:bg-emerald-800 text-white font-black py-3.5 rounded-2xl text-sm sm:text-base shadow-sm transition active:scale-99"
+          : "w-full bg-red-600 hover:bg-red-700 text-white font-black py-3.5 rounded-2xl text-sm sm:text-base shadow-sm transition active:scale-99";
       }
 
       syncLearnerStatusToFirebase();
@@ -14902,10 +15175,12 @@ SEARCH:
     }
 
     function advanceLangStage1Queue() {
-      if (!langRuntime.answered || langRuntime.activeWindow.length === 0) return;
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
+      if (langRuntime.isPreviewMode) {
+        passLangStage1Preview();
+        return;
       }
+      if (!langRuntime.answered || langRuntime.activeWindow.length === 0) return;
+      safeCancelLangSpeechIfBusy();
 
       const current = langRuntime.activeWindow.shift();
       const streakTarget = langRuntime.settings.streakTarget || 3;
@@ -15124,7 +15399,7 @@ SEARCH:
       const rate = Math.max(0.5, Math.min(1.8, parseFloat(langRuntime.settings?.speechRate) || 0.9));
       const estMs = estimateLangTtsDurationMs(card.tts_text, rate);
       const startedAt = Date.now();
-      let unlockedAlready = Boolean(card.audioDone);
+      const unlockedAlready = Boolean(card.audioDone);
 
       card.audioPlaying = true;
       card.audioProgressPct = card.audioDone ? 100 : 2;
@@ -15163,35 +15438,17 @@ SEARCH:
       }, estMs + 500);
 
       if ('speechSynthesis' in window) {
-        try {
-          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-          window.speechSynthesis.cancel();
-
-          const utter = new SpeechSynthesisUtterance(card.tts_text);
-          const useLang = detectLangTtsLocale(card.tts_text, langRuntime.settings?.speechLang || "auto");
-          utter.lang = useLang;
-          utter.rate = rate;
-          utter.pitch = 1.0;
-          utter.volume = 1.0;
-
-          const voices = window.speechSynthesis.getVoices() || [];
-          const prefix = useLang.slice(0, 2).toLowerCase();
-          const matched = voices.find(v => v.lang && v.lang.toLowerCase() === useLang.toLowerCase()) ||
-                          voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
-          if (matched) utter.voice = matched;
-
-          utter.onend = () => {
+        const useLang = detectLangTtsLocale(card.tts_text, langRuntime.settings?.speechLang || "auto");
+        const cleanTts = String(card.tts_text || "").replace(/\{\{|\}\}/g, '').trim();
+        queueUtteranceSafely(cleanTts, useLang, rate, {
+          onend: () => {
             const elapsed = Date.now() - startedAt;
             // ถ้าระบบเสียงอ่านจบจริงหลังผ่านเวลาขั้นต่ำที่สมเหตุสมผล ให้ปลดล็อกทันที
             if (elapsed >= Math.min(900, Math.round(estMs * 0.55))) {
               completeAudioUnlock();
             }
-          };
-
-          window.speechSynthesis.speak(utter);
-        } catch (err) {
-          console.warn("Stage 2 TTS warning:", err);
-        }
+          }
+        });
       }
     }
 
@@ -15243,9 +15500,7 @@ SEARCH:
       }
 
       clearLangStage2Timers();
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-      }
+      safeCancelLangSpeechIfBusy();
       if (learnerModesState.cloze) {
         learnerModesState.cloze.status = "completed";
       }
@@ -15305,9 +15560,7 @@ SEARCH:
     function promptExitLanguageTutorPortal() {
       if (!confirm("⚠️ ต้องการออกจากโหมดติวภาษาใช่หรือไม่?")) return;
       clearLangStage2Timers();
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-      }
+      safeCancelLangSpeechIfBusy();
       isQuizActive = false;
       langRuntime.active = false;
       stopMainRunningTimers();
@@ -15431,12 +15684,14 @@ SEARCH:
               const cur = langRuntime.activeWindow[0];
               return {
                 mode: "lang",
-                stageTitle: "🗣️ ช่วงที่ 1: คำศัพท์ปัจจุบัน",
+                stageTitle: langRuntime.isPreviewMode
+                  ? "📖 ช่วงที่ 1: อ่านแล้วจำ (พบคำใหม่)"
+                  : "🗣️ ช่วงที่ 1: คำศัพท์ปัจจุบัน",
                 qObj: {
                   q: cur.word,
-                  choices: langRuntime.currentChoices || []
+                  choices: langRuntime.isPreviewMode ? [] : (langRuntime.currentChoices || [])
                 },
-                labels: ["ก", "ข", "ค", "ง"],
+                labels: langRuntime.isPreviewMode ? [] : ["ก", "ข", "ค", "ง"],
                 imageDataUrl: ""
               };
             }
@@ -15485,7 +15740,11 @@ SEARCH:
                   stage: langRuntime.stage,
                   settings: langRuntime.settings,
                   vocabStates: langRuntime.vocabPool.map(v => ({
-                    id: v.id, streak: v.streak, wrongCount: v.wrongCount, graduated: v.graduated
+                    id: v.id,
+                    hasPreviewed: Boolean(v.hasPreviewed),
+                    streak: v.streak,
+                    wrongCount: v.wrongCount,
+                    graduated: v.graduated
                   })),
                   activeWindowIds: langRuntime.activeWindow.map(v => v.id),
                   waitingPoolIds: langRuntime.waitingPool.map(v => v.id),
@@ -15535,6 +15794,9 @@ SEARCH:
                         item.streak = vs.streak || 0;
                         item.wrongCount = vs.wrongCount || 0;
                         item.graduated = Boolean(vs.graduated);
+                        item.hasPreviewed = vs.hasPreviewed !== undefined
+                          ? Boolean(vs.hasPreviewed)
+                          : Boolean(item.streak > 0 || item.wrongCount > 0 || item.graduated);
                       }
                     });
                   }
@@ -15578,6 +15840,7 @@ SEARCH:
           const origFn = window[fnName];
           window[fnName] = function(...args) {
             clearLangStage2Timers();
+            safeCancelLangSpeechIfBusy();
             document.getElementById('languageTutorPortalPage')?.classList.add('hidden');
             return origFn.apply(this, args);
           };
